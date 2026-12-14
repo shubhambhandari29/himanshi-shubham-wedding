@@ -275,19 +275,18 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
   const env=setup();t.after(env.close);const{d,w}=env,groom=d.querySelector('[data-person=groom]');
   assert.equal(d.querySelector('.formal-blessing').textContent,w.WEDDING.invitationText.blessing);
   assert.equal(groom.querySelector('.formal-grandparents').textContent,'सुपौत्र — स्व. श्रीमती राधिका रानी एवं स्व. श्री बचन सिंह भंडारी');
-  assert.equal(groom.querySelector('.formal-roots').textContent,'मूल निवास: भंडारी निवास, बद्रीनाथ रोड, चमोली, उत्तराखंड');
+  assert.equal(groom.querySelector('.formal-roots').textContent,'भंडारी निवास, बद्रीनाथ रोड, चमोली, उत्तराखंड');
   assert(!d.querySelector('[data-person=bride] .formal-roots'));assert(!groom.querySelector('.formal-roots a'));
   for(const event of w.WEDDING.events)assert(!JSON.stringify(event.venue).includes('चमोली'));
   assert.equal(d.querySelectorAll('[id="formal-groom-grandparents"]').length,1);assert.equal(env.errors.length,0);
  });
- test('printed card signatories and both host families appear in the closing without a PDF download',t=>{
-  const env=setup();t.after(env.close);const{d,w}=env,signoff=d.querySelector('.family-signoff');
+ test('closing keeps both host families without a Vinit block, native-address label or PDF download',t=>{
+  const env=setup();t.after(env.close);const{d}=env;
   assert.equal(d.querySelector('.closing-host').textContent,'समस्त भंडारी एवं बिष्ट परिवार की ओर से सप्रेम');
-  assert.equal(signoff.querySelector('h3').textContent,'विनीत');
-  for(const person of w.WEDDING.families.groom.members)assert(signoff.textContent.includes(person.name));
-  assert(signoff.textContent.includes('श्रीमती दीपाली एवं श्री पंकज बिष्ट'));assert.equal(signoff.querySelector('p>span').textContent,'बहन एवं जीजाजी');
+  assert(!d.querySelector('.family-signoff,#family-signatories,#family-signoff-heading'));assert(!/विनीत|श्रीमती दीपाली|मूल निवास:/.test(d.body.textContent));
   assert(!d.querySelector('a[href*=".pdf"],a[download*="pdf"],a[download*="PDF"]'));assert(!d.body.textContent.includes('पत्र डाउनलोड'));assert.equal(env.errors.length,0);
  });
+
  test('card ornaments remain decorative and leave Sang available as real Hindi text',t=>{
   const env=setup();t.after(env.close);const{d}=env;
   const ornaments=d.querySelectorAll('.joined-hands,.invitation-lantern');assert.equal(ornaments.length,3);
@@ -420,7 +419,7 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
   const env=setup();t.after(env.close);const{d,w}=env;
   assert.deepEqual([...d.querySelectorAll('main > section')].map(e=>e.id||e.classList[0]),['the-date','formal-section','celebrations','our-story','countdown-section','location','contacts','closing-section']);
   assert(!d.querySelector('.family-section'));assert.equal(d.querySelectorAll('img[src="assets/logo-emblem.webp"]').length,1);assert(d.querySelector('.closing-monogram img[src="assets/logo-monogram.webp"]'));
-  for(const f of Object.values(w.WEDDING.families))for(const parent of f.members)assert.equal(d.querySelector('main').textContent.split(parent.name).length-1,f===w.WEDDING.families.groom?2:1);
+  for(const f of Object.values(w.WEDDING.families))for(const parent of f.members)assert.equal(d.querySelector('main').textContent.split(parent.name).length-1,1);
   assert.equal(d.querySelector('#story-copy').textContent,'कुछ पुराने पल, कुछ नई यादें—और अब एक नया सफ़र।');
  });
  test('functional controls use accessible currentColor SVGs across all family views and playback states',async t=>{

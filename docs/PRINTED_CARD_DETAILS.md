@@ -1,3 +1,5 @@
+> Latest revision: the user removed the entire विनीत/signatories block and the “मूल निवास:” prefix. The Chamoli address remains beneath Shubham’s family details. Earlier implementation notes below describe the original addition.
+
 # Printed wedding card details
 
 Implemented on `card/shubham` after the user approved all review suggestions

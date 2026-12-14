@@ -16,8 +16,7 @@ window.WEDDING = {
       contacts: ['+919634387491', '+919760182277', '+917055566754'],
       members: [{name: 'श्रीमती मंजुश्री भंडारी', relationship: 'माता'}, {name: 'श्री रविंद्र सिंह भंडारी', relationship: 'पिता'}],
       grandparents: [{name: 'श्रीमती राधिका रानी', deceased: true}, {name: 'श्री बचन सिंह भंडारी', deceased: true}],
-      ancestralHome: 'भंडारी निवास, बद्रीनाथ रोड, चमोली, उत्तराखंड',
-      additionalHosts: [{names: 'श्रीमती दीपाली एवं श्री पंकज बिष्ट', relationship: 'बहन एवं जीजाजी'}]
+      ancestralHome: 'भंडारी निवास, बद्रीनाथ रोड, चमोली, उत्तराखंड'
     },
     bride: {name: 'हिमांशी', members: [{name: 'श्रीमती वीना राणा', relationship: 'माता'}, {name: 'श्री राजेंद्र सिंह राणा', relationship: 'पिता'}]}
   },
