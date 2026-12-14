@@ -503,3 +503,26 @@ html[lang=hi] .formal-rule{margin:16px auto}
 
 .water-opening[data-stage=loading] .tap-cue{opacity:.7}
 @supports not (height:100svh){.water-opening{height:100vh}}
+
+/* Personal details and restrained ornaments from the printed family card. */
+.formal-invite .invitation-lantern{position:absolute;top:22px;width:76px;height:auto;max-height:175px;object-fit:contain;pointer-events:none;opacity:.8}
+.formal-invite .invitation-lantern-left{left:22px}
+.formal-invite .invitation-lantern-right{right:22px;transform:scaleX(-1)}
+html[lang=hi] .formal-blessing{max-width:42ch;margin-left:auto;margin-right:auto}
+.formal-grandparents{max-width:44ch;margin:12px auto 0;color:#71594c}
+.formal-roots{max-width:43ch;margin:8px auto 0;color:#6b594a}
+html[lang=hi] .formal-join{display:flex;flex-direction:column;align-items:center;gap:0}
+.formal-join .joined-hands{display:block;width:165px;max-width:65%;height:auto;max-height:95px;object-fit:contain;margin:0 auto 2px}
+.family-signoff{max-width:620px;margin:26px auto 22px;padding:20px 16px;border-top:1px solid #a7856840;border-bottom:1px solid #a7856840}
+.family-signoff h3{margin:0 0 12px;color:#795044}
+.family-signoff p{margin:9px auto;max-width:43ch}
+.family-signoff p>span{display:block;color:#765f51;margin-top:3px}
+.closing-section .closing-host{max-width:40ch;margin-left:auto;margin-right:auto}
+@media(max-width:600px){
+  .formal-invite .invitation-lantern{top:20px;width:43px;max-height:105px;opacity:.7}
+  .formal-invite .invitation-lantern-left{left:7px}
+  .formal-invite .invitation-lantern-right{right:7px}
+  .formal-grandparents{margin-top:10px}
+  .formal-join .joined-hands{width:140px;max-height:80px}
+  .family-signoff{margin-top:22px;padding:16px 4px}
+}

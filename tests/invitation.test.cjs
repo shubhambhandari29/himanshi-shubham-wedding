@@ -103,7 +103,7 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
 
  test('the invitation is hosted by Bhandari family without a family-choice prompt',t=>{
   const env=setup();t.after(env.close);const{d}=env;
-  assert.match(d.querySelector('.closing-section').textContent,/भंडारी परिवार की ओर से सप्रेम/);assert(!d.body.textContent.includes('परिवार चुनकर'));assert(!d.body.textContent.includes('शुभम के समारोह'));assert(!d.body.textContent.includes('हिमांशी के समारोह'));assert.equal(env.errors.length,0);
+  assert.match(d.querySelector('.closing-section').textContent,/भंडारी एवं बिष्ट परिवार की ओर से सप्रेम/);assert(!d.body.textContent.includes('परिवार चुनकर'));assert(!d.body.textContent.includes('शुभम के समारोह'));assert(!d.body.textContent.includes('हिमांशी के समारोह'));assert.equal(env.errors.length,0);
  });
 
  test('calendar is date-only when wedding time is unconfirmed and exports the actual venue',t=>{const env=setup({weddingTime:null});t.after(env.close);const event=env.w.WEDDING.events.find(e=>e.id==='wedding'),ics=env.w.WeddingApp.calendarText(event);assert.match(ics,/DTSTART;VALUE=DATE:20270210\r\nDTEND;VALUE=DATE:20270211/);assert.match(ics,/LOCATION:शिवप्रिया फार्म्स\\, गुलरघाटी रोड/);assert.match(ics,/आयोजन का सही समय अभी तय नहीं है/);env.d.querySelector('[data-calendar="wedding"]').click();assert.equal(env.downloads.length,1);assert.match(env.d.querySelector('[data-map="wedding"]').href,/Shivpriya%20Farms/)});
@@ -245,7 +245,7 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
   assert.equal(d.querySelector('.intro-initial > p:first-child').textContent,'शुभ विवाह');assert.equal(d.querySelector('.intro-welcome > p:first-child').textContent,'शुभ विवाह');
   assert.equal(d.querySelector('.initial-names > span').textContent,'संग');assert.equal(d.querySelector('.intro-welcome h1 em').textContent,'संग');assert.equal(d.querySelector('.formal-join').textContent,'संग');
   assert(!d.querySelector('.scratch-instruction'));assert(!d.querySelector('#the-date').textContent.includes('एक प्यारा-सा राज़'));
-  assert.equal(d.querySelector('.formal-blessing').textContent,'पूज्य पितरों के आशीर्वाद से');assert.equal(d.querySelector('.formal-message').textContent,'के शुभ विवाह में आप सपरिवार सादर आमंत्रित हैं');
+  assert.equal(d.querySelector('.formal-blessing').textContent,'परमपिता परमात्मा, कुलदेवी एवं पितरों की असीम अनुकम्पा से');assert.equal(d.querySelector('.formal-message').textContent,'के शुभ विवाह में आप सपरिवार सादर आमंत्रित हैं');
   assert(!d.querySelector('.formal-invite').textContent.includes('दो दिल, दो परिवार'));
  });
  test('the supplied logo appears consistently without replacing the Hindi names',t=>{
@@ -270,6 +270,37 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
   assert(d.querySelector('#water-tap').getAttribute('aria-label').startsWith('शुभम संग हिमांशी'));
   w.WeddingApp.finishIntro({instant:true});assert(d.querySelector('.intro-status').textContent.startsWith('शुभम संग हिमांशी'));
   assert.match(w.WeddingApp.calendarText(w.WEDDING.events.find(e=>e.id==='wedding')),/SUMMARY:शुभम संग हिमांशी — शुभ विवाह/);assert.equal(env.errors.length,0);
+ });
+ test('printed card blessing, grandparents and Chamoli roots are included without changing event locations',t=>{
+  const env=setup();t.after(env.close);const{d,w}=env,groom=d.querySelector('[data-person=groom]');
+  assert.equal(d.querySelector('.formal-blessing').textContent,w.WEDDING.invitationText.blessing);
+  assert.equal(groom.querySelector('.formal-grandparents').textContent,'सुपौत्र — स्व. श्रीमती राधिका रानी एवं स्व. श्री बचन सिंह भंडारी');
+  assert.equal(groom.querySelector('.formal-roots').textContent,'मूल निवास: भंडारी निवास, बद्रीनाथ रोड, चमोली, उत्तराखंड');
+  assert(!d.querySelector('[data-person=bride] .formal-roots'));assert(!groom.querySelector('.formal-roots a'));
+  for(const event of w.WEDDING.events)assert(!JSON.stringify(event.venue).includes('चमोली'));
+  assert.equal(d.querySelectorAll('[id="formal-groom-grandparents"]').length,1);assert.equal(env.errors.length,0);
+ });
+ test('printed card signatories and both host families appear in the closing without a PDF download',t=>{
+  const env=setup();t.after(env.close);const{d,w}=env,signoff=d.querySelector('.family-signoff');
+  assert.equal(d.querySelector('.closing-host').textContent,'समस्त भंडारी एवं बिष्ट परिवार की ओर से सप्रेम');
+  assert.equal(signoff.querySelector('h3').textContent,'विनीत');
+  for(const person of w.WEDDING.families.groom.members)assert(signoff.textContent.includes(person.name));
+  assert(signoff.textContent.includes('श्रीमती दीपाली एवं श्री पंकज बिष्ट'));assert.equal(signoff.querySelector('p>span').textContent,'बहन एवं जीजाजी');
+  assert(!d.querySelector('a[href*=".pdf"],a[download*="pdf"],a[download*="PDF"]'));assert(!d.body.textContent.includes('पत्र डाउनलोड'));assert.equal(env.errors.length,0);
+ });
+ test('card ornaments remain decorative and leave Sang available as real Hindi text',t=>{
+  const env=setup();t.after(env.close);const{d}=env;
+  const ornaments=d.querySelectorAll('.joined-hands,.invitation-lantern');assert.equal(ornaments.length,3);
+  for(const image of ornaments){assert.equal(image.alt,'');assert.equal(image.getAttribute('aria-hidden'),'true');assert.equal(image.getAttribute('loading'),'lazy');assert(fs.existsSync(path.join(root,image.getAttribute('src'))));}
+  assert.equal(d.querySelector('.formal-join').textContent,'संग');assert.equal(env.errors.length,0);
+ });
+ test('printed-card ornaments have true transparency and correct intrinsic image dimensions',async t=>{
+  const {loadImage}=require('@napi-rs/canvas'),env=setup();t.after(env.close);
+  for(const element of env.d.querySelectorAll('.joined-hands,.invitation-lantern-left')){
+    const image=await loadImage(path.join(root,element.getAttribute('src')));assert.equal(image.width,Number(element.getAttribute('width')));assert.equal(image.height,Number(element.getAttribute('height')));
+    const canvas=createCanvas(image.width,image.height),ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);const pixels=ctx.getImageData(0,0,image.width,image.height).data;let clear=0;
+    for(let i=3;i<pixels.length;i+=4)if(pixels[i]===0)clear++;assert(clear>image.width*image.height*.1);
+  }
  });
  test('date and time copy uses 0–9 digits, omits timezone labels, and retains correct UTC calendar times',t=>{
   const env=setup({url:'http://localhost:5173/?side=bride'});t.after(env.close);const{d,w}=env;
@@ -389,7 +420,7 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
   const env=setup();t.after(env.close);const{d,w}=env;
   assert.deepEqual([...d.querySelectorAll('main > section')].map(e=>e.id||e.classList[0]),['the-date','formal-section','celebrations','our-story','countdown-section','location','contacts','closing-section']);
   assert(!d.querySelector('.family-section'));assert.equal(d.querySelectorAll('img[src="assets/logo-emblem.webp"]').length,1);assert(d.querySelector('.closing-monogram img[src="assets/logo-monogram.webp"]'));
-  for(const f of Object.values(w.WEDDING.families))for(const parent of f.members)assert.equal(d.querySelector('main').textContent.split(parent.name).length-1,1);
+  for(const f of Object.values(w.WEDDING.families))for(const parent of f.members)assert.equal(d.querySelector('main').textContent.split(parent.name).length-1,f===w.WEDDING.families.groom?2:1);
   assert.equal(d.querySelector('#story-copy').textContent,'कुछ पुराने पल, कुछ नई यादें—और अब एक नया सफ़र।');
  });
  test('functional controls use accessible currentColor SVGs across all family views and playback states',async t=>{
@@ -407,9 +438,9 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
  test('confirmed family numbers have distinct accessible call and WhatsApp actions without individual identities or submissions',t=>{
   const env=setup();t.after(env.close);const{d,w}=env;
   assert(!d.querySelector('#contacts').hidden);assert([...d.querySelectorAll('[data-contact-nav]')].every(e=>!e.hidden));assert.equal(d.querySelectorAll('.contact-card').length,1);
-  const expected={groom:['+919634387491','+919760182277']};assert(!d.querySelector('.contact-card[data-family=bride]'));assert(!/7351415376|7895663687/.test(d.body.innerHTML));
+  const expected={groom:['+919634387491','+919760182277','+917055566754']};assert(!d.querySelector('.contact-card[data-family=bride]'));assert(!/7351415376|7895663687/.test(d.body.innerHTML));
   for(const[side,numbers]of Object.entries(expected)){
-    const card=d.querySelector(`.contact-card[data-family="${side}"]`);assert.equal(card.querySelector('h3').textContent,w.WEDDING.families[side].name+' का परिवार');assert.equal(card.querySelectorAll('.contact-entry').length,2);assert.deepEqual([...w.WEDDING.families[side].contacts],numbers);
+    const card=d.querySelector(`.contact-card[data-family="${side}"]`);assert.equal(card.querySelector('h3').textContent,w.WEDDING.families[side].name+' का परिवार');assert.equal(card.querySelectorAll('.contact-entry').length,numbers.length);assert.deepEqual([...w.WEDDING.families[side].contacts],numbers);
     for(const[number,index]of numbers.map((value,index)=>[value,index])){const entry=card.querySelectorAll('.contact-entry')[index],links=entry.querySelectorAll('a'),local=number.slice(3);assert.equal(links[0].href,'tel:'+number);assert.equal(links[1].href,'https://wa.me/'+number.slice(1));assert.equal(links[0].textContent.trim(),'कॉल करें');assert.equal(links[1].textContent.trim(),'व्हाट्सऐप');assert.equal(entry.querySelector('bdi').textContent,local.slice(0,5)+' '+local.slice(5));for(const link of links){assert(link.getAttribute('aria-label').includes(w.WEDDING.families[side].name));assert(link.querySelector('svg.ui-icon'));}assert(!new URL(links[1].href).searchParams.has('text'));}
   }
   assert.equal(env.opened.length,0);assert(!d.querySelector('form'));assert.equal(env.errors.length,0);

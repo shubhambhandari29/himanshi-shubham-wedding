@@ -253,6 +253,12 @@
     const parents = config.families[side].members;
     $('#formal-'+side+'-parents').innerHTML = parents.map((parent,index) => `${index?'<br>एवं ':''}${escapeHTML(parent.name)}`).join('');
   });
+  const groomFamily=config.families.groom;
+  $('.formal-blessing').textContent=config.invitationText.blessing;
+  $('.closing-host').textContent=config.invitationText.closingHost;
+  $('#formal-groom-grandparents').textContent=`सुपौत्र — ${groomFamily.grandparents.map(person=>`${person.deceased?'स्व. ':''}${person.name}`).join(' एवं ')}`;
+  $('#formal-groom-roots').textContent=`मूल निवास: ${groomFamily.ancestralHome}`;
+  $('#family-signatories').innerHTML=`<p>${escapeHTML(groomFamily.members.map(person=>person.name).join(' एवं '))}</p>${groomFamily.additionalHosts.map(host=>`<p>${escapeHTML(host.names)}<span>${escapeHTML(host.relationship)}</span></p>`).join('')}`;
   $('[data-map="wedding"]').href = mapURL(wedding);
   $('#wedding-venue-heading').textContent = wedding.venue.name;
   $('#wedding-venue-city').textContent = [wedding.venue.address,wedding.venue.city].filter(Boolean).join(', ');

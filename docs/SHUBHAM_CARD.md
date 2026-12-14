@@ -17,7 +17,7 @@ The common version is preserved on its own branch; `main` is unchanged.
 - Only Bhandari Niwas and the shared wedding venue are shown. Bride-only events,
   the home address, Sathi Wedding Point and bride-family contact numbers are
   removed from this branch’s active configuration and rendered invitation.
-- The closing invitation is from भंडारी परिवार. Only its two confirmed numbers
+- The closing invitation is from भंडारी परिवार. Only its three confirmed numbers
   have call and WhatsApp actions.
 - Couple photos, the supplied logo, music, fonts, boat opening, scratch date,
   photo viewer, maps and calendar actions are retained.

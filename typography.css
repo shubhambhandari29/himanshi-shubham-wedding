@@ -73,3 +73,13 @@ html[lang=hi] .opening-mark,html[lang=hi] .brand,html[lang=hi] .crest,html[lang=
 html[lang=hi] .contact-card h3,html[lang=hi] .contact-number{font-family:var(--font-info);font-weight:400;font-style:normal;letter-spacing:normal}
 html[lang=hi] .contact-number{font-size:21px;line-height:1.8;font-variant-numeric:tabular-nums}
 html[lang=hi] #celebrations-heading{word-spacing:.16em}
+
+html[lang=hi] .formal-grandparents,html[lang=hi] .family-signoff h3,html[lang=hi] .family-signoff p{font-family:var(--font-formal);font-weight:400;font-style:normal;letter-spacing:normal;line-height:1.95}
+html[lang=hi] .formal-grandparents{font-size:17px}
+html[lang=hi] .family-signoff h3{font-size:27px}
+html[lang=hi] .family-signoff p{font-size:19px}
+html[lang=hi] .formal-roots,html[lang=hi] .family-signoff p>span{font-family:var(--font-info);font-size:16px;font-weight:400;font-style:normal;line-height:1.95;letter-spacing:normal;overflow-wrap:break-word}
+@media(max-width:600px){
+  html[lang=hi] .formal-grandparents{font-size:16px}
+  html[lang=hi] .family-signoff p{font-size:18px}
+}

@@ -3,15 +3,26 @@
 window.WEDDING = {
   invitationSide: 'groom',
   nameOrder: ['groom', 'bride'],
+  invitationText: {
+    blessing: 'परमपिता परमात्मा, कुलदेवी एवं पितरों की असीम अनुकम्पा से',
+    closingHost: 'समस्त भंडारी एवं बिष्ट परिवार की ओर से सप्रेम'
+  },
   locale: 'hi-IN-u-nu-latn',
   numberLocale: 'hi-IN-u-nu-latn',
   couple: {bride: 'हिमांशी', groom: 'शुभम', city: 'देहरादून, उत्तराखंड'},
   families: {
-    groom: {name: 'शुभम', label: 'शुभम के समारोह', contacts: ['+919634387491', '+919760182277'], members: [{name: 'श्रीमती मंजुश्री भंडारी', relationship: 'माता'}, {name: 'श्री रविंद्र सिंह भंडारी', relationship: 'पिता'}]},
+    groom: {
+      name: 'शुभम', label: 'शुभम के समारोह',
+      contacts: ['+919634387491', '+919760182277', '+917055566754'],
+      members: [{name: 'श्रीमती मंजुश्री भंडारी', relationship: 'माता'}, {name: 'श्री रविंद्र सिंह भंडारी', relationship: 'पिता'}],
+      grandparents: [{name: 'श्रीमती राधिका रानी', deceased: true}, {name: 'श्री बचन सिंह भंडारी', deceased: true}],
+      ancestralHome: 'भंडारी निवास, बद्रीनाथ रोड, चमोली, उत्तराखंड',
+      additionalHosts: [{names: 'श्रीमती दीपाली एवं श्री पंकज बिष्ट', relationship: 'बहन एवं जीजाजी'}]
+    },
     bride: {name: 'हिमांशी', members: [{name: 'श्रीमती वीना राणा', relationship: 'माता'}, {name: 'श्री राजेंद्र सिंह राणा', relationship: 'पिता'}]}
   },
   // Use international digits only, e.g. a confirmed Indian number prefixed with 91.
-  // Confirmed family numbers only. Individual names/relationships have not been supplied.
+  // Confirmed family numbers only; do not assign any number to an individual.
   music: {src: 'assets/Sajna%20-Darshan%20Raval%20%28Audio%20Song%29%20%23DD.mp3', title: 'सजना', enabled: true, volume: 0.4, source: 'user-provided', licence: null},
   motion: {introDuration: 4800, ambient: true, leafDuration: 12000, boatBobDuration: 5000, petalDuration: 17000, rippleDuration: 2600, scratchThreshold: 0.40, scratchBrush: 34},
   groomHomeVenue: {name: 'भंडारी निवास', shortLabel: 'भंडारी निवास, हर्रावाला', address: 'सिद्धपुरम, गली नंबर 3, हर्रावाला', city: 'देहरादून, उत्तराखंड', mapsUrl: 'https://maps.app.goo.gl/T5PzBUmyjkBatVS26', isHome: true},

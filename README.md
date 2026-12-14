@@ -1,3 +1,5 @@
+> Printed-card details added on `card/shubham`: blessing, grandparents, Chamoli roots, भंडारी–बिष्ट family signatories, third family contact and watercolor ornaments. No PDF download. [Details and artwork](docs/PRINTED_CARD_DETAILS.md). Local review only.
+
 > Individual card review: branch `card/shubham` shows शुभम संग हिमांशी and only the groom’s programme, venue and contacts. Common version remains on `update/common-groom-schedule`. [Scope and checks](docs/SHUBHAM_CARD.md). Not published.
 
 > Local branch review, 14 December 2026: common invitation updated with Shubham’s printed programme, 8 PM wedding arrival and ritual शुभलग्नानुसार. Separate family versions are deferred. [Current schedule](docs/GROOM_SCHEDULE.md). Not published.
