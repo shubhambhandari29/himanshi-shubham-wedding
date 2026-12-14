@@ -38,11 +38,12 @@
     const period = hours < 12 ? 'प्रातः' : hours < 16 ? 'दोपहर' : hours < 20 ? 'सायं' : 'रात्रि';
     return `${period} ${formatDateNumber(hours % 12 || 12)}:${padDateNumber(minutes)} बजे`;
   };
-  const timeLabel = event => event.time ? clockLabel(event) : event.timeLabel || 'समय शीघ्र बताया जाएगा';
+  const timeLabel = event => event.time ? `${event.timePrefix || ''}${clockLabel(event)}` : event.timeLabel || 'समय शीघ्र बताया जाएगा';
   const venueLabel = event => event.venue ? [event.venue.name,event.venue.address,event.venue.city].filter(Boolean).join(', ') : 'स्थान शीघ्र बताया जाएगा';
   const shortVenueLabel = event => event.venue?.shortLabel || (event.venue ? [event.venue.name,event.venue.city].filter(Boolean).join(', ') : 'स्थान शीघ्र बताया जाएगा');
   const mapURL = event => event.venue?.mapsUrl || (event.venue && (!event.venue.isHome || event.venue.mapsQuery || event.venue.address) ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(event.venue.mapsQuery || venueLabel(event))}` : null);
-  const eventSortKey = event => `${event.date || '0000-00-00'}T${event.time || '23:59'}`;
+  // Ongoing welcomes appear first on their day; this display order is not a clock time.
+  const eventSortKey = event => `${event.date || '0000-00-00'}T${event.time || (event.flexibleTime ? '00:00' : '23:59')}`;
   const chronological = events => {
     const ordered = events.filter(event => !event.after).sort((a,b) => eventSortKey(a).localeCompare(eventSortKey(b)));
     events.filter(event => event.after).forEach(event => {
@@ -243,7 +244,7 @@
   $('#date-month').textContent = new Intl.DateTimeFormat(locale,{month:'long',timeZone:'Asia/Kolkata'}).format(dateOnly(wedding.date));
   $('#date-year').textContent = formatDateNumber(Number(wedding.date.slice(0,4)));
   $('.wedding-weekday').textContent = weekday;
-  $('.date-time').textContent = timeLabel(wedding); $('.date-venue').textContent = venueLabel(wedding);
+  $('.date-time').textContent = [timeLabel(wedding),wedding.ceremonyLabel].filter(Boolean).join(' · '); $('.date-venue').textContent = venueLabel(wedding);
   $('.formal-date').textContent = dateLabel(wedding).toUpperCase(); $('.formal-venue').textContent = venueLabel(wedding);
   ['bride','groom'].forEach(side => {
     const parents = config.families[side].members;
@@ -251,7 +252,8 @@
   });
   $('[data-map="wedding"]').href = mapURL(wedding);
   $('#wedding-venue-heading').textContent = wedding.venue.name;
-  $('#wedding-venue-schedule').innerHTML = `${escapeHTML(dateLabel(wedding))}<br>${escapeHTML(timeLabel(wedding))}`;
+  $('#wedding-venue-city').textContent = [wedding.venue.address,wedding.venue.city].filter(Boolean).join(', ');
+  $('#wedding-venue-schedule').innerHTML = `${escapeHTML(dateLabel(wedding))}<br>${escapeHTML(timeLabel(wedding))}${wedding.ceremonyLabel?'<br>'+escapeHTML(wedding.ceremonyLabel):''}`;
   const ownedEvents = side => chronological(config.events.filter(event => event.side===side));
   const homeSummary = (side,venue) => [...new Set(ownedEvents(side).filter(event=>event.venue===venue).map(event=>event.title))].join(' · ');
   const venueCards = [
@@ -268,7 +270,7 @@
   function floralMarker() {
     return `<svg viewBox="0 0 40 40" focusable="false" aria-hidden="true"><g fill="#cf9b9f" stroke="#b77c8755" stroke-width=".5">${Array.from({length:10},(_,i)=>`<ellipse cx="20" cy="10" rx="5" ry="9" transform="rotate(${i*36} 20 20)"/>`).join('')}</g><g fill="#e5c9ac">${Array.from({length:8},(_,i)=>`<ellipse cx="20" cy="15" rx="3.5" ry="6" transform="rotate(${i*45} 20 20)"/>`).join('')}</g><circle cx="20" cy="20" r="4.5" fill="#c6aa5f"/><circle cx="20" cy="20" r="2" fill="#eddaa0"/></svg>`;
   }
-  const eventTreatments={mehendi:'evening',cocktail:'evening',satsang:'devotional',keertan:'devotional',haldi:'sunny',baraat:'procession',wedding:'wedding',welcome:'dawn',vidaai:'moonlight'};
+  const eventTreatments={mehendi:'evening',cocktail:'evening',sangeet:'music',feast:'evening',snan:'dawn',satsang:'devotional',keertan:'devotional',haldi:'sunny',baraat:'procession',wedding:'wedding',welcome:'dawn',vidaai:'moonlight'};
   function groupEvents(side){
     const groups=[];
     scheduleEvents(side).forEach(event=>{
@@ -287,7 +289,7 @@
     const date=event.date?dateLabel(event):event.dateLabel || 'तिथि शीघ्र बताई जाएगी';
     const dateMarkup=event.date?`<time datetime="${event.date}">${escapeHTML(date)}</time>`:escapeHTML(date);
     const description=event.timelineDescription && ![event.title,event.timeLabel].filter(Boolean).some(text=>text.replace(/[।.!\s]+$/u,'')===event.timelineDescription.replace(/[।.!\s]+$/u,'')) ? event.timelineDescription : null;
-    return `<article role="listitem" class="timeline-event event-card event-type-${escapeHTML(event.type)} treatment-${treatment}" id="event-${escapeHTML(event.id)}" data-position="${shared?'center':index%2===0?'art-left':'art-right'}" data-family="${escapeHTML(event.side)}" data-treatment="${treatment}" aria-labelledby="title-${escapeHTML(event.id)}"><figure class="timeline-scene">${eventIllustration(event)}<span class="scene-atmosphere" aria-hidden="true"><i></i><i></i><i></i></span></figure><div class="timeline-details"><p class="family-badge">${escapeHTML(familyLabel)}</p><p class="timeline-date ${event.date&&!shared?'sr-only':''}">${dateMarkup}</p><p class="timeline-time ${event.time?'':'is-pending'}" aria-label="${escapeHTML(timeLabel(event))}">${escapeHTML(timeLabel(event))}</p><h3 id="title-${escapeHTML(event.id)}" aria-level="4">${title}</h3>${description?`<p class="timeline-description">${escapeHTML(description)}</p>`:''}<p class="timeline-venue">${escapeHTML(shortVenueLabel(event))}</p>${shared&&!event.time?'<p class="timeline-time-note">विवाह की रात्रि · सही समय शीघ्र बताया जाएगा</p>':''}<div class="timeline-actions">${mapURL(event)?`<a href="${escapeHTML(mapURL(event))}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHTML(event.title)}: ${escapeHTML(shortVenueLabel(event))} का रास्ता देखें">${icon('map')} रास्ता देखें</a>`:''}${event.date&&event.time?`<button type="button" data-calendar="${escapeHTML(event.id)}" aria-label="${escapeHTML(event.title)} कैलेंडर में जोड़ें">${icon('calendar')} कैलेंडर में जोड़ें</button>`:''}</div>${event.dressCode?`<p class="event-dress">परिधान: ${escapeHTML(event.dressCode)}</p>`:''}</div></article>`;
+    return `<article role="listitem" class="timeline-event event-card event-type-${escapeHTML(event.type)} treatment-${treatment}" id="event-${escapeHTML(event.id)}" data-position="${shared?'center':index%2===0?'art-left':'art-right'}" data-family="${escapeHTML(event.side)}" data-treatment="${treatment}" aria-labelledby="title-${escapeHTML(event.id)}"><figure class="timeline-scene">${eventIllustration(event)}<span class="scene-atmosphere" aria-hidden="true"><i></i><i></i><i></i></span></figure><div class="timeline-details"><p class="family-badge">${escapeHTML(familyLabel)}</p><p class="timeline-date ${event.date&&!shared?'sr-only':''}">${dateMarkup}</p><p class="timeline-time ${event.time||event.timeLabel?'':'is-pending'}" aria-label="${escapeHTML(timeLabel(event))}">${escapeHTML(timeLabel(event))}</p><h3 id="title-${escapeHTML(event.id)}" aria-level="4">${title}</h3>${description?`<p class="timeline-description">${escapeHTML(description)}</p>`:''}<p class="timeline-venue">${escapeHTML(shortVenueLabel(event))}</p>${event.ceremonyLabel?`<p class="timeline-time-note">${escapeHTML(event.ceremonyLabel)}</p>`:''}${shared&&!event.time?'<p class="timeline-time-note">विवाह की रात्रि · सही समय शीघ्र बताया जाएगा</p>':''}<div class="timeline-actions">${mapURL(event)?`<a href="${escapeHTML(mapURL(event))}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHTML(event.title)}: ${escapeHTML(shortVenueLabel(event))} का रास्ता देखें">${icon('map')} रास्ता देखें</a>`:''}${event.date&&event.time?`<button type="button" data-calendar="${escapeHTML(event.id)}" aria-label="${escapeHTML(event.title)} कैलेंडर में जोड़ें">${icon('calendar')} कैलेंडर में जोड़ें</button>`:''}</div>${event.dressCode?`<p class="event-dress">परिधान: ${escapeHTML(event.dressCode)}</p>`:''}</div></article>`;
   }
   let timelineObserver;
   function updateTimelineProgress() {

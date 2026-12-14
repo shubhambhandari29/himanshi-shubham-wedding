@@ -1,3 +1,5 @@
+> Local branch review, 14 December 2026: common invitation updated with Shubham’s printed programme, 8 PM wedding arrival and ritual शुभलग्नानुसार. Separate family versions are deferred. [Current schedule](docs/GROOM_SCHEDULE.md). Not published.
+
 > Latest review: family labels on each event, four confirmed family contact numbers, a varied gallery opening, tighter invitation spacing and primary directions actions. Publication authorized. [Review notes](docs/FAMILY_REVIEW.md).
 
 > Typography revision: self-hosted Amita for selected names/headings, Tiro for ritual/formal text, Noto Sans for practical details, and a smaller Baraat illustration. [Font and validation notes](docs/TYPOGRAPHY.md). Publication authorized.

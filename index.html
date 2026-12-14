@@ -9,11 +9,11 @@
   <link rel="preload" href="assets/fonts/amita-regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/lotus-botanical.webp" as="image">
   <link rel="preload" href="assets/flower-boat.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=memories-12">
-  <link rel="stylesheet" href="celebrations.css?v=memories-12">
-  <link rel="stylesheet" href="typography.css?v=memories-12">
-  <script src="content.js?v=memories-12" defer></script>
-  <script src="script.js?v=memories-12" defer></script>
+  <link rel="stylesheet" href="style.css?v=groom-card-2027-1">
+  <link rel="stylesheet" href="celebrations.css?v=groom-card-2027-1">
+  <link rel="stylesheet" href="typography.css?v=groom-card-2027-1">
+  <script src="content.js?v=groom-card-2027-1" defer></script>
+  <script src="script.js?v=groom-card-2027-1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#invitation">निमंत्रण पर जाएँ</a>
@@ -70,7 +70,7 @@
       <div class="date-details" id="date-details" hidden>
         <p class="date-remember" tabindex="-1">तिथि याद रखिए</p>
         <p class="wedding-weekday">बुधवार, 10 फ़रवरी 2027</p>
-        <p class="date-time">रात्रि 8:00 बजे</p>
+        <p class="date-time">आगमन: रात्रि 8:00 बजे · विवाह संस्कार: शुभलग्नानुसार</p>
         <p class="date-venue">शिवप्रिया फार्म्स, देहरादून</p>
         <button class="pill" type="button" data-calendar="wedding">कैलेंडर में जोड़ें <span data-icon="calendar"></span></button>
       </div>
@@ -123,7 +123,7 @@
       <div class="gallery-controls"><button id="gallery-prev" type="button" class="round-button" aria-label="पिछली यादें"><span data-icon="left"></span></button><p>तस्वीर को बड़ा देखने के लिए उस पर स्पर्श करें।</p><button id="gallery-next" type="button" class="round-button" aria-label="अगली यादें"><span data-icon="right"></span></button></div>
     </section>
 
-    <section class="countdown-section section" aria-labelledby="countdown-heading"><p class="overline">विवाह की उलटी गिनती</p><h2 id="countdown-heading">शुभ विवाह तक</h2><div class="countdown" aria-label="विवाह तिथि तक शेष समय"><div><strong id="days">—</strong><span>दिन</span></div><i>:</i><div><strong id="hours">—</strong><span>घंटे</span></div><i>:</i><div><strong id="minutes">—</strong><span>मिनट</span></div><i>:</i><div><strong id="seconds">—</strong><span>सेकंड</span></div></div><p id="countdown-note">शुभ विवाह तक · 10 फ़रवरी 2027 · रात्रि 8:00 बजे</p></section>
+    <section class="countdown-section section" aria-labelledby="countdown-heading"><p class="overline">विवाह की उलटी गिनती</p><h2 id="countdown-heading">शुभ विवाह तक</h2><div class="countdown" aria-label="विवाह तिथि तक शेष समय"><div><strong id="days">—</strong><span>दिन</span></div><i>:</i><div><strong id="hours">—</strong><span>घंटे</span></div><i>:</i><div><strong id="minutes">—</strong><span>मिनट</span></div><i>:</i><div><strong id="seconds">—</strong><span>सेकंड</span></div></div><p id="countdown-note">शुभ विवाह तक · 10 फ़रवरी 2027 · आगमन: रात्रि 8:00 बजे</p></section>
 
     <section class="location-section section" id="location" aria-labelledby="wedding-venue-heading">
       <div class="venue-card wedding-venue-card">
@@ -131,8 +131,8 @@
         <div class="venue-copy">
           <p class="overline">शुभ विवाह</p>
           <h3 id="wedding-venue-heading">शिवप्रिया फार्म्स</h3>
-          <p id="wedding-venue-city">देहरादून, उत्तराखंड</p>
-          <p class="venue-schedule" id="wedding-venue-schedule">10 फ़रवरी 2027<br>रात्रि 8:00 बजे</p>
+          <p id="wedding-venue-city">गुलरघाटी रोड, मानव विहार, बालावाला, देहरादून</p>
+          <p class="venue-schedule" id="wedding-venue-schedule">10 फ़रवरी 2027<br>आगमन: रात्रि 8:00 बजे<br>विवाह संस्कार: शुभलग्नानुसार</p>
           <a class="pill" data-map="wedding" target="_blank" rel="noopener noreferrer">गूगल मानचित्र में देखें <span data-icon="map"></span></a>
         </div>
       </div>
@@ -150,6 +150,6 @@
   <button id="music-toggle" class="music-toggle" type="button" aria-pressed="false" hidden><span data-icon="play"></span> संगीत चलाएँ</button><audio id="background-music" loop preload="none"></audio><span id="music-status" class="sr-only" role="status" aria-live="polite"></span>
   <div class="toast" role="status" aria-live="polite"></div>
   <dialog id="photo-dialog" class="photo-dialog" aria-label="हमारी तस्वीरें"><div class="lightbox-toolbar"><span class="album-brand"><img class="compact-logo" src="assets/logo-monogram.webp" alt="हिमांशी और शुभम का लोगो" width="96" height="96"><small>हमारी तस्वीरें</small></span><button id="photo-close" class="round-button" type="button" aria-label="तस्वीर बंद करें"><span data-icon="close"></span></button></div><div class="lightbox-stage"><button id="photo-prev" class="round-button" type="button" aria-label="पिछली तस्वीर"><span data-icon="left"></span></button><img id="lightbox-image" alt=""><button id="photo-next" class="round-button" type="button" aria-label="अगली तस्वीर"><span data-icon="right"></span></button></div><div class="lightbox-caption"><p id="photo-caption"></p><span id="photo-counter" aria-live="polite"></span></div></dialog>
-  <noscript><style>.intro-initial,.water-tap,#skip-intro,.scratch-card canvas,.scratch-sheen,#scratch-hint,#reveal-date{display:none}.intro-welcome{opacity:1;transform:none}.boat-route{transform:translate(-50%,-50%) rotate(0)}.scroll-cue{opacity:1;pointer-events:auto}#date-details{display:block!important}</style><div class="noscript-note">आप सादर आमंत्रित हैं: 10 फ़रवरी 2027, शिवप्रिया फार्म्स, देहरादून। शुभ विवाह रात्रि 8:00 बजे है। दोनों परिवारों के समारोहों की जानकारी मुख्य निमंत्रण में देखें। तस्वीरें देखने के लिए अपने ब्राउज़र में जावास्क्रिप्ट चालू करें।</div></noscript>
+  <noscript><style>.intro-initial,.water-tap,#skip-intro,.scratch-card canvas,.scratch-sheen,#scratch-hint,#reveal-date{display:none}.intro-welcome{opacity:1;transform:none}.boat-route{transform:translate(-50%,-50%) rotate(0)}.scroll-cue{opacity:1;pointer-events:auto}#date-details{display:block!important}</style><div class="noscript-note">आप सादर आमंत्रित हैं: 10 फ़रवरी 2027, शिवप्रिया फार्म्स, देहरादून। आगमन रात्रि 8:00 बजे है। विवाह संस्कार शुभलग्नानुसार होंगे। दोनों परिवारों के समारोहों की जानकारी मुख्य निमंत्रण में देखें। तस्वीरें देखने के लिए अपने ब्राउज़र में जावास्क्रिप्ट चालू करें।</div></noscript>
 </body>
 </html>

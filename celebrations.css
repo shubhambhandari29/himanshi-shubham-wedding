@@ -29,6 +29,9 @@
 /* A wider evening garden, with one short lantern glow rather than perpetual motion. */
 #celebration-timeline .treatment-evening{--ritual-ink:#795364;--ritual-wash:#dec1d09c;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);padding:32px 20px}
 #celebration-timeline .treatment-evening .timeline-scene-image{max-width:470px}
+/* Daytime music keeps the watercolor composition and a soft rose atmosphere. */
+#celebration-timeline .treatment-music{--ritual-ink:#795364;--ritual-wash:#f4d7dba0}
+#celebration-timeline .treatment-music .timeline-scene-image{max-width:390px}
 /* The two bride-side devotional gatherings form one related pair. */
 #celebration-timeline .treatment-devotional{--ritual-ink:#8a693a;--ritual-wash:#fff5ddaa}
 #celebration-timeline .treatment-devotional .timeline-scene-image{max-width:245px}
