@@ -77,6 +77,8 @@ html[lang=hi] #celebrations-heading{word-spacing:.16em}
 html[lang=hi] .formal-grandparents{font-family:var(--font-formal);font-weight:400;font-style:normal;letter-spacing:normal;line-height:1.95}
 html[lang=hi] .formal-grandparents{font-size:17px}
 html[lang=hi] .formal-roots{font-family:var(--font-info);font-size:16px;font-weight:400;font-style:normal;line-height:1.95;letter-spacing:normal;overflow-wrap:break-word}
+html[lang=hi] .formal-residence{font-family:var(--font-info);font-size:16px;font-weight:400;font-style:normal;line-height:1.95;letter-spacing:normal;overflow-wrap:break-word}
+html[lang=hi] .family-devotion{font-family:var(--font-formal);font-size:17px;font-weight:400;font-style:normal;line-height:1.95;letter-spacing:normal}
 @media(max-width:600px){
   html[lang=hi] .formal-grandparents{font-size:16px}
 }

@@ -1,3 +1,5 @@
+> Latest revision: the formal introduction now includes Himanshi’s printed House 23 address and confirmed grandparents. Bride-only event/venue/contact cards remain excluded from this individual version. All variants share canonical data and are selected by `variant.js`. See [current revision](BRIDE_CARD_UPDATE.md).
+
 # Shubham’s individual invitation
 
 Branch: `card/shubham`, based on `update/common-groom-schedule`.

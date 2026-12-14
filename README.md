@@ -1,3 +1,5 @@
+> Three-card revision: Himanshi’s House 23 address and confirmed grandparents appear in all formal invitations; both printed programmes are current. `variant.js` selects common, groom or bride. [Deployment map](docs/DEPLOYMENTS.md) and [confirmed bride-card details](docs/BRIDE_CARD_UPDATE.md). The approved boat opening is retained. Older notes below record previous review stages.
+
 > Independent deployment: Shubham’s card targets [shubham-wedding](https://shubhambhandari29.github.io/shubham-wedding/) from branch `card/shubham`. The existing common invitation keeps its original repository and URL. [Deployment map and update commands](docs/DEPLOYMENTS.md). Older notes below record local review stages.
 
 > The original boat-and-flowers opening has been restored on `card/shubham`. Paper-card and wooden-door experiments are inactive. Programme and family changes are retained. Local preview only.

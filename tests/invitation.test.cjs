@@ -8,7 +8,7 @@ const cssTree=require('css-tree');
 const root=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 
-function setup({url='http://localhost:5173/',reduced=false,canvas=true,music=false,clipboard=false,dpr=1,observeTimeline=false,weddingTime=undefined,autoplayAllowed=false}={}) {
+function setup({url='http://localhost:5173/',reduced=false,canvas=true,music=false,clipboard=false,dpr=1,observeTimeline=false,weddingTime=undefined,autoplayAllowed=false,variant='groom'}={}) {
   const errors=[],downloads=[],opened=[],copied=[],animations=[],observers=[];
   const virtualConsole=new VirtualConsole();virtualConsole.on('jsdomError',error=>errors.push(error));
   const dom=new JSDOM(html.replace(/<noscript>[\s\S]*?<\/noscript>/g,''),{url,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole});
@@ -43,6 +43,7 @@ function setup({url='http://localhost:5173/',reduced=false,canvas=true,music=fal
     return{left:0,top:0,width:0,height:0,right:0,bottom:0};
   };
   w.Element.prototype.setPointerCapture=function(){};w.Element.prototype.releasePointerCapture=function(){};
+  w.WEDDING_VARIANT=variant;
   w.eval(fs.readFileSync(path.join(root,'content.js'),'utf8'));
   if(weddingTime!==undefined)w.WEDDING.events.find(event=>event.id==='wedding').time=weddingTime;
   if(music===false)w.WEDDING.music={src:null,title:null,licence:null};
@@ -99,6 +100,59 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
     w.WeddingApp.setSide('bride');assert.equal(w.WeddingApp.getState().side,'groom');assert.equal(d.querySelectorAll('#event-wedding').length,1);assert(!d.querySelector('[id^="event-bride-"]'));
     env.dom.reconfigure({url:'http://localhost:5173/?side=bride'});w.dispatchEvent(new w.PopStateEvent('popstate'));assert.equal(w.WeddingApp.getState().side,'groom');assert.equal(env.errors.length,0);
   }
+ });
+ test('all three variants retain Himanshi’s printed address and confirmed grandparents in the formal invitation',t=>{
+  for(const variant of ['groom','common','bride']){
+    const env=setup({variant});t.after(env.close);const{d,w}=env;
+    assert.equal(d.querySelector('#formal-bride-residence').textContent,'मकान नंबर 23, लेन नंबर 11, इंद्रप्रस्थ कॉलोनी, अपर नत्थनपुर, जोगीवाला, देहरादून, उत्तराखंड');
+    assert.equal(d.querySelector('#formal-bride-grandparents').textContent,'सुपौत्री — स्व. श्रीमती कादम्बरी देवी एवं स्व. श्री कुंवर सिंह राणा');
+    assert(!d.querySelector('#formal-bride-roots'));assert(!d.querySelector('.family-signoff'));
+    if(variant!=='groom'){
+      assert.equal(w.WEDDING.homeVenue.address,'मकान नंबर 23, लेन नंबर 11, इंद्रप्रस्थ कॉलोनी');assert.match(w.WEDDING.homeVenue.city,/अपर नत्थनपुर/);assert.match(w.WEDDING.homeVenue.mapsQuery,/House No 23/);
+    }
+    assert.equal(env.errors.length,0);
+  }
+ });
+ test('individual cards lock to their own family while the common card starts bride-first and supports both programmes',t=>{
+  for(const variant of ['groom','bride','common']){
+    const env=setup({variant,url:'http://localhost:5173/?utm_source=card'});t.after(env.close);const{d,w}=env;
+    const first=variant==='groom'?'groom':'bride',label=variant==='groom'?'शुभम संग हिमांशी':'हिमांशी संग शुभम';
+    assert.equal(d.querySelector('.formal-person').dataset.person,first);assert(d.title.startsWith(label));assert.equal(d.querySelector('#formal-heading').textContent,label);assert.equal(d.querySelector('.timeline-couple').textContent,label);assert.equal(w.WeddingApp.getState().side,first);
+    assert.equal(d.querySelectorAll('.timeline-event').length,first==='groom'?10:11);
+    if(variant==='common'){
+      assert.equal(d.querySelectorAll('.side-selector button').length,2);d.querySelector('[data-side=groom]').click();assert.equal(d.querySelectorAll('.timeline-event').length,10);assert.equal(d.querySelectorAll('#event-wedding').length,1);d.querySelector('[data-side=bride]').click();assert.equal(d.querySelectorAll('.timeline-event').length,11);assert.equal(new URL(w.location.href).searchParams.get('utm_source'),'card');
+      w.WeddingApp.finishIntro({instant:true});d.querySelector('[data-side=groom]').click();assert.equal(w.WeddingApp.getState().intro,'revealed');
+    }else{
+      assert(!d.querySelector('.side-selector,.family-badge'));w.WeddingApp.setSide(first==='groom'?'bride':'groom');assert.equal(w.WeddingApp.getState().side,first);assert(w.WEDDING.events.every(e=>e.side===first||e.side==='shared'));
+    }
+    assert.equal(env.errors.length,0);
+  }
+ });
+ test('Himanshi’s printed programme has exact times, a shared wedding and morning Vidai from Shivpriya Farms',t=>{
+  const env=setup({variant:'bride'});t.after(env.close);const{d,w}=env;
+  const expected=[['bride-satsang','2027-02-08','11:00','20270208T053000Z'],['bride-keertan','2027-02-08','14:00','20270208T083000Z'],['bride-guest-welcome','2027-02-09',null,null],['bride-mehendi','2027-02-09','19:00','20270209T133000Z'],['bride-feast','2027-02-09','20:00','20270209T143000Z'],['bride-haldi','2027-02-10','09:00','20270210T033000Z'],['bride-snan','2027-02-10','10:00','20270210T043000Z'],['bride-baraat-welcome','2027-02-10','19:00','20270210T133000Z'],['bride-wedding-feast','2027-02-10','20:00','20270210T143000Z'],['wedding','2027-02-10','20:00','20270210T143000Z'],['bride-vidaai','2027-02-11','07:00','20270211T013000Z']];
+  assert.deepEqual([...w.WeddingApp.scheduleEvents('bride')].map(e=>e.id),expected.map(e=>e[0]));
+  for(const[id,date,time,utc]of expected){const event=w.WEDDING.events.find(e=>e.id===id),row=d.querySelector('#event-'+id);assert.equal(event.date,date);assert.equal(event.time,time);assert(row.querySelector('img'));if(utc){assert(w.WeddingApp.calendarText(event).includes('DTSTART:'+utc),id);assert(row.querySelector('[data-calendar]'));}else assert(!row.querySelector('[data-calendar]'));}
+  assert.equal(d.querySelector('#event-bride-keertan h3').textContent,'महिला संगीत (कीर्तन)');assert.equal(d.querySelector('#event-bride-vidaai h3').textContent,'डोली विदाई');assert.match(d.querySelector('#event-bride-vidaai .timeline-time').textContent,/प्रातः 7:00 बजे/);
+  const vidai=w.WEDDING.events.find(e=>e.id==='bride-vidaai');assert.equal(vidai.venue,w.WEDDING.weddingVenue);assert.match(w.WeddingApp.calendarText(vidai),/शिवप्रिया फार्म्स/);assert(!d.querySelector('#celebrations').textContent.includes('तारों की छाँव में'));assert.equal(env.errors.length,0);
+ });
+ test('printed bride venues are deduplicated and their map links and contact numbers stay family-specific',t=>{
+  for(const variant of ['bride','common']){
+    const env=setup({variant});t.after(env.close);const{d,w}=env;
+    const sathi=[...d.querySelectorAll('.additional-venue')].filter(card=>card.querySelector('h4').textContent==='साथी वेडिंग पॉइंट');assert.equal(sathi.length,1);assert.match(sathi[0].textContent,/रिंग रोड, जोगीवाला/);assert.equal(sathi[0].querySelector('a').href,'https://share.google/F47hnI9tc7TaGotYH');
+    assert.equal(d.querySelectorAll('.additional-venue').length,variant==='bride'?2:3);
+    assert.deepEqual([...w.WEDDING.families.bride.contacts],['+917895663687','+919760786882']);
+    for(const number of ['+917895663687','+919760786882']){assert.equal(d.querySelectorAll(`a[href="tel:${number}"]`).length,1);assert.equal(d.querySelectorAll(`a[href="https://wa.me/${number.slice(1)}"]`).length,1);}
+    assert.equal(d.querySelectorAll('.contact-card').length,variant==='bride'?1:2);assert.equal(d.querySelector('.contact-card').dataset.family,'bride');assert.equal(d.querySelector('.additional-venue').dataset.owner,'bride');assert(!d.querySelector('a[href="tel:+917351415376"]'));
+    if(variant==='bride'){assert(!d.querySelector('.additional-venue[data-owner=groom]'));assert(!d.querySelector('.contact-card[data-family=groom]'));}
+    assert.equal(env.errors.length,0);
+  }
+ });
+ test('production variant selection loads before content and static name order matches its deployed variant',t=>{
+  const env=setup();t.after(env.close);env.w.eval(fs.readFileSync(path.join(root,'variant.js'),'utf8'));const variant=env.w.WEDDING_VARIANT;
+  const doc=new JSDOM(html);t.after(()=>doc.window.close());const d=doc.window.document;
+  assert.equal(d.querySelector('.formal-person').dataset.person,variant==='groom'?'groom':'bride');assert(d.title.startsWith(variant==='groom'?'शुभम संग हिमांशी':'हिमांशी संग शुभम'));
+  const scripts=[...d.querySelectorAll('script[src]')].map(e=>e.getAttribute('src'));assert(scripts.findIndex(s=>s.startsWith('variant.js'))<scripts.findIndex(s=>s.startsWith('content.js')));
  });
 
  test('the invitation is hosted by Bhandari family without a family-choice prompt',t=>{
@@ -215,7 +269,7 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
   const env=setup();t.after(env.close);const{d,w}=env;
   assert.equal(d.querySelectorAll('.additional-venue').length,1);assert.match(d.querySelector('#additional-venues').textContent,/भंडारी निवास/);assert.match(d.querySelector('#additional-venues').textContent,/सिद्धपुरम, गली नंबर 3, हर्रावाला/);
   assert.equal(d.querySelector('.additional-venue a').href,w.WEDDING.groomHomeVenue.mapsUrl);assert.equal(new URL(d.querySelector('#event-wedding a').href).searchParams.get('query'),w.WEDDING.events.find(e=>e.id==='wedding').venue.mapsQuery);
-  assert(!/हिमांशी का निवास|साथी वेडिंग|इंद्रप्रस्थ|जोगीवाला/.test(d.body.textContent));assert.equal(env.errors.length,0);
+  assert(!/हिमांशी का निवास|साथी वेडिंग|इंद्रप्रस्थ|जोगीवाला/.test(d.querySelector('#additional-venues').textContent));assert.match(d.querySelector('#formal-bride-residence').textContent,/मकान नंबर 23/);assert.equal(env.errors.length,0);
  });
 
  test('the individual programme ends with the confirmed groom-home griha pravesh and no bride farewell',t=>{

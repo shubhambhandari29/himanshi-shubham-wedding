@@ -1,3 +1,5 @@
+> Superseded by the [printed-card revision](BRIDE_CARD_UPDATE.md), including House 23, new contacts, morning timings and Vidai from Shivpriya Farms. Earlier notes below are historical.
+
 # हिमांशी के समारोह और संगीत — १३ नवंबर २०२६
 
 उपयोगकर्ता द्वारा दिए गए नवीनतम विवरण `content.js` में जोड़े गए हैं। इस अपडेट का मौजूदा GitHub Pages वेबसाइट पर प्रकाशन 13 नवंबर 2026 को उपयोगकर्ता ने अधिकृत किया है।

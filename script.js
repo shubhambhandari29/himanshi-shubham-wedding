@@ -2,7 +2,7 @@
   'use strict';
   const config = window.WEDDING;
   const invitationSide = config.invitationSide || null;
-  const visibleSides = invitationSide ? [invitationSide] : ['groom','bride'];
+  const visibleSides = invitationSide ? [invitationSide] : config.nameOrder;
   const coupleLabel = (config.nameOrder || ['bride','groom']).map(role=>config.couple[role]).join(' संग ');
   const locale = config.locale || 'hi-IN-u-nu-latn';
   const numberFormat = new Intl.NumberFormat(config.numberLocale || 'hi-IN-u-nu-latn',{useGrouping:false});
@@ -31,6 +31,21 @@
   };
   const icon = name => `<svg class="ui-icon" data-icon="${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${iconPaths[name] || iconPaths.external}</svg>`;
   $$('[data-icon]').forEach(slot => { slot.innerHTML=icon(slot.dataset.icon); });
+  const firstName=config.couple[config.nameOrder[0]],secondName=config.couple[config.nameOrder[1]];
+  document.title=`${coupleLabel} · शुभ विवाह का स्नेहिल आमंत्रण`;
+  $('meta[name="description"]').content=`${coupleLabel} के शुभ विवाह में आपका स्नेहिल आमंत्रण। 10 फ़रवरी 2027, शिवप्रिया फार्म्स, देहरादून।`;
+  $('.initial-names').innerHTML=`${escapeHTML(firstName)} <span>संग</span> ${escapeHTML(secondName)}`;
+  $('.intro-welcome h1').innerHTML=`<span>${escapeHTML(firstName)}</span><em>संग</em><span>${escapeHTML(secondName)}</span>`;
+  $('#formal-heading').textContent=coupleLabel;
+  $('.closing-section h2').innerHTML=`${escapeHTML(firstName)} <em>संग</em> ${escapeHTML(secondName)}`;
+  const coupleContainer=$('.formal-couple'),join=$('.formal-join');
+  coupleContainer.replaceChildren($(`[data-person="${config.nameOrder[0]}"]`),join,$(`[data-person="${config.nameOrder[1]}"]`));
+  $('#water-tap').setAttribute('aria-label',`${coupleLabel} का निमंत्रण खोलने के लिए जल पर स्पर्श करें`);
+  $('.brand').setAttribute('aria-label',`${coupleLabel}, आरंभ पर लौटें`);
+  $$('.couple-logo,.compact-logo').forEach(image=>image.alt=`${firstName} और ${secondName} का लोगो`);
+  const selectorSlot=$('#family-selector-slot');
+  if(invitationSide)selectorSlot.remove();
+  else selectorSlot.innerHTML='<div class="side-selector" role="group" aria-label="परिवार के समारोह चुनें"><button type="button" data-side="bride" aria-pressed="true">हिमांशी के समारोह</button><button type="button" data-side="groom" aria-pressed="false">शुभम के समारोह</button></div>';
   const photoURL = photo => `assets/${encodeURIComponent(photo.file)}`;
   const wedding = config.events.find(event => event.id === 'wedding');
   const dateFormat = new Intl.DateTimeFormat(locale, {day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'});
@@ -48,7 +63,7 @@
   // Ongoing welcomes appear first on their day; this display order is not a clock time.
   const eventSortKey = event => `${event.date || '0000-00-00'}T${event.time || (event.flexibleTime ? '00:00' : '23:59')}`;
   const chronological = events => {
-    const ordered = events.filter(event => !event.after).sort((a,b) => eventSortKey(a).localeCompare(eventSortKey(b)));
+    const ordered = events.filter(event => !event.after).sort((a,b) => eventSortKey(a).localeCompare(eventSortKey(b)) || Number(a.side==='shared')-Number(b.side==='shared'));
     events.filter(event => event.after).forEach(event => {
       const index = ordered.findIndex(item => item.id === event.after);
       ordered.splice(index < 0 ? ordered.length : index + 1, 0, event);
@@ -253,22 +268,39 @@
     const parents = config.families[side].members;
     $('#formal-'+side+'-parents').innerHTML = parents.map((parent,index) => `${index?'<br>एवं ':''}${escapeHTML(parent.name)}`).join('');
   });
-  const groomFamily=config.families.groom;
   $('.formal-blessing').textContent=config.invitationText.blessing;
   $('.closing-host').textContent=config.invitationText.closingHost;
-  $('#formal-groom-grandparents').textContent=`सुपौत्र — ${groomFamily.grandparents.map(person=>`${person.deceased?'स्व. ':''}${person.name}`).join(' एवं ')}`;
-  $('#formal-groom-roots').textContent=groomFamily.ancestralHome;
+  $('.family-devotion').textContent=config.invitationText.devotion || '';
+  $('.family-devotion').hidden=!config.invitationText.devotion;
+  for(const side of ['groom','bride']){
+    const family=config.families[side],grandparents=family.grandparents || [];
+    $(`[data-family-extra="${side}"]`).innerHTML=
+      (grandparents.length?`<p class="formal-grandparents" id="formal-${side}-grandparents">${side==='groom'?'सुपौत्र':'सुपौत्री'} — ${grandparents.map(person=>`${person.deceased?'स्व. ':''}${escapeHTML(person.name)}`).join(' एवं ')}</p>`:'')+
+      (family.ancestralHome?`<p class="formal-roots" id="formal-${side}-roots">${escapeHTML(family.ancestralHome)}</p>`:'')+
+      (family.residenceAddress?`<p class="formal-residence" id="formal-${side}-residence">${escapeHTML(family.residenceAddress)}</p>`:'');
+  }
   $('[data-map="wedding"]').href = mapURL(wedding);
   $('#wedding-venue-heading').textContent = wedding.venue.name;
   $('#wedding-venue-city').textContent = [wedding.venue.address,wedding.venue.city].filter(Boolean).join(', ');
   $('#wedding-venue-schedule').innerHTML = `${escapeHTML(dateLabel(wedding))}<br>${escapeHTML(timeLabel(wedding))}${wedding.ceremonyLabel?'<br>'+escapeHTML(wedding.ceremonyLabel):''}`;
   const ownedEvents = side => chronological(config.events.filter(event => event.side===side));
   const homeSummary = (side,venue) => [...new Set(ownedEvents(side).filter(event=>event.venue===venue).map(event=>event.title))].join(' · ');
-  const venueCards = [
-    ...visibleSides.map(side=>({side,title:invitationSide?'घर के समारोह':`${config.families[side].name} के घर के समारोह`,subtitle:homeSummary(side,side==='groom'?config.groomHomeVenue:config.homeVenue),venue:side==='groom'?config.groomHomeVenue:config.homeVenue})),
-    ...config.events.filter(event=>visibleSides.includes(event.side)&&event.venue&&!event.venue.isHome).map(event=>({side:event.side,title:invitationSide?event.title:`${config.families[event.side].name} की ${event.title}`,subtitle:`${dateLabel(event)} · ${timeLabel(event)}`,venue:event.venue}))
-  ];
-  $('#additional-venues').innerHTML=venueCards.filter(card=>card.venue).map(card=>`<article class="additional-venue" data-owner="${card.side}"><p class="overline">${escapeHTML(card.title)}</p><h4>${escapeHTML(card.venue.name)}</h4><p>${escapeHTML([card.venue.address,card.venue.city].filter(Boolean).join(', '))}</p><p class="venue-functions">${escapeHTML(card.subtitle)}</p>${mapURL({venue:card.venue})?`<a class="text-button" href="${escapeHTML(mapURL({venue:card.venue}))}" target="_blank" rel="noopener noreferrer">रास्ता देखें ${icon('map')}</a>`:''}</article>`).join('');
+  // One card per venue: home functions and the two Sathi events share their address.
+  const venueCards=[];
+  for(const side of visibleSides){
+    const home=side==='groom'?config.groomHomeVenue:config.homeVenue;
+    if(home)venueCards.push({side,title:invitationSide?'घर के समारोह':`${config.families[side].name} के घर के समारोह`,subtitle:homeSummary(side,home),venue:home});
+    const external=new Map();
+    for(const event of ownedEvents(side).filter(event=>event.venue&&!event.venue.isHome&&event.venue!==wedding.venue)){
+      const key=venueLabel(event);if(!external.has(key))external.set(key,{side,title:[],subtitle:[],venue:event.venue});
+      const entry=external.get(key);entry.title.push(event.title);entry.subtitle.push(`${dateLabel(event)} · ${timeLabel(event)}`);
+    }
+    for(const entry of external.values()){
+      const title=[...new Set(entry.title)].join(' · ');
+      venueCards.push({...entry,title:invitationSide?title:`${config.families[side].name} — ${title}`,subtitle:[...new Set(entry.subtitle)].join(' · ')});
+    }
+  }
+  $('#additional-venues').innerHTML=venueCards.map(card=>`<article class="additional-venue" data-owner="${card.side}"><p class="overline">${escapeHTML(card.title)}</p><h4>${escapeHTML(card.venue.name)}</h4><p>${escapeHTML([card.venue.address,card.venue.city].filter(Boolean).join(', '))}</p><p class="venue-functions">${escapeHTML(card.subtitle)}</p>${mapURL({venue:card.venue})?`<a class="text-button" href="${escapeHTML(mapURL({venue:card.venue}))}" target="_blank" rel="noopener noreferrer">रास्ता देखें ${icon('map')}</a>`:''}</article>`).join('');
   function eventIllustration(event, miniature=false) {
     const artwork = config.eventArtwork[event.type];
     if (!artwork) return '<span class="timeline-art-missing">चित्र शीघ्र जोड़ा जाएगा</span>';
@@ -277,7 +309,7 @@
   function floralMarker() {
     return `<svg viewBox="0 0 40 40" focusable="false" aria-hidden="true"><g fill="#cf9b9f" stroke="#b77c8755" stroke-width=".5">${Array.from({length:10},(_,i)=>`<ellipse cx="20" cy="10" rx="5" ry="9" transform="rotate(${i*36} 20 20)"/>`).join('')}</g><g fill="#e5c9ac">${Array.from({length:8},(_,i)=>`<ellipse cx="20" cy="15" rx="3.5" ry="6" transform="rotate(${i*45} 20 20)"/>`).join('')}</g><circle cx="20" cy="20" r="4.5" fill="#c6aa5f"/><circle cx="20" cy="20" r="2" fill="#eddaa0"/></svg>`;
   }
-  const eventTreatments={mehendi:'evening',cocktail:'evening',sangeet:'music',feast:'evening',snan:'dawn',satsang:'devotional',keertan:'devotional',haldi:'sunny',baraat:'procession',wedding:'wedding',welcome:'dawn',vidaai:'moonlight'};
+  const eventTreatments={mehendi:'evening',cocktail:'evening',sangeet:'music',feast:'evening',snan:'dawn',satsang:'devotional',keertan:'devotional',haldi:'sunny',baraat:'procession',wedding:'wedding',welcome:'dawn',vidaai:'dawn'};
   function groupEvents(side){
     const groups=[];
     scheduleEvents(side).forEach(event=>{
@@ -367,7 +399,7 @@
       const nextDate = new Date(`${event.date}T00:00:00Z`); nextDate.setUTCDate(nextDate.getUTCDate()+1);
       dates = `DTSTART;VALUE=DATE:${event.date.replace(/-/g,'')}\r\nDTEND;VALUE=DATE:${nextDate.toISOString().slice(0,10).replace(/-/g,'')}`;
     }
-    return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Shubham and Himanshi//Wedding Invitation//HI','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:${event.id}-2027@himanshi-shubham.example`,`DTSTAMP:${isoStamp(new Date())}`,dates,`SUMMARY:${escapeICS(event.title)}`,`LOCATION:${escapeICS(venueLabel(event))}`,`DESCRIPTION:${escapeICS(`${event.description} ${event.time?'':timeLabel(event)+'। इस प्रविष्टि में विवाह तिथि सहेजी गई है; आयोजन का सही समय अभी तय नहीं है।'}`)}`,'END:VEVENT','END:VCALENDAR',''].join('\r\n');
+    return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Wedding Invitation//HI','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:${event.id}-2027@himanshi-shubham.example`,`DTSTAMP:${isoStamp(new Date())}`,dates,`SUMMARY:${escapeICS(event.title)}`,`LOCATION:${escapeICS(venueLabel(event))}`,`DESCRIPTION:${escapeICS(`${event.description} ${event.time?'':timeLabel(event)+'। इस प्रविष्टि में विवाह तिथि सहेजी गई है; आयोजन का सही समय अभी तय नहीं है।'}`)}`,'END:VEVENT','END:VCALENDAR',''].join('\r\n');
   }
   document.addEventListener('click',event => {
     const button = event.target.closest('[data-calendar]'); if (!button) return;
@@ -424,7 +456,7 @@
   // Individual cards stay on their configured family, including old shared links.
   let activeSide='groom';
   function setSide(requested,{updateUrl=true}={}) {
-    const side=invitationSide || (requested==='bride'?'bride':'groom');
+    const side=invitationSide || (['groom','bride'].includes(requested)?requested:config.nameOrder[0]);
     activeSide=side;
     $$('[data-side]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.side===side)));
     renderCelebrations(side);

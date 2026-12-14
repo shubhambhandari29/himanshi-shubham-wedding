@@ -511,6 +511,8 @@ html[lang=hi] .formal-rule{margin:16px auto}
 html[lang=hi] .formal-blessing{max-width:42ch;margin-left:auto;margin-right:auto}
 .formal-grandparents{max-width:44ch;margin:12px auto 0;color:#71594c}
 .formal-roots{max-width:43ch;margin:8px auto 0;color:#6b594a}
+.formal-residence{max-width:43ch;margin:9px auto 0;color:#6b594a}
+.family-devotion{margin:0 auto 12px;color:#81454f}
 html[lang=hi] .formal-join{display:flex;flex-direction:column;align-items:center;gap:0}
 .formal-join .joined-hands{display:block;width:165px;max-width:65%;height:auto;max-height:95px;object-fit:contain;margin:0 auto 2px}
 .closing-section .closing-host{max-width:40ch;margin-left:auto;margin-right:auto}

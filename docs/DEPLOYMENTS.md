@@ -6,13 +6,13 @@ existing `.nojekyll` static setup; no server, secrets or additional service is n
 
 | Variant | Repository | Source in this working checkout | Pages URL |
 | --- | --- | --- | --- |
-| Common invitation | `shubhambhandari29/himanshi-shubham-wedding` | `main`; pending programme revision on `update/common-groom-schedule` | https://shubhambhandari29.github.io/himanshi-shubham-wedding/ |
+| Common invitation | `shubhambhandari29/himanshi-shubham-wedding` | `main` / `card/common` | https://shubhambhandari29.github.io/himanshi-shubham-wedding/ |
 | Shubham’s individual card | `shubhambhandari29/shubham-wedding` | `card/shubham` | https://shubhambhandari29.github.io/shubham-wedding/ |
-| Himanshi’s individual card | To be created after her card is prepared | Future `card/himanshi` | Not deployed |
+| Himanshi’s individual card | `shubhambhandari29/himanshi-wedding` | `card/himanshi` | https://shubhambhandari29.github.io/himanshi-wedding/ |
 
 ## Publishing from this checkout
 
-The `origin` remote remains the original/common repository. The `shubham-pages`
+The `origin` remote remains the original/common repository. The `himanshi-pages` remote targets Himanshi’s repository. The `shubham-pages`
 remote targets the separate Shubham repository. Do not repoint the common Pages
 source to the individual card branch.
 
@@ -32,5 +32,19 @@ The shared static paths are relative, so assets, maps and audio work beneath eac
 repository’s URL prefix. Each deployment includes only committed files. Untracked
 user photos/assets in the working folder are not included in a push.
 
-No placeholder deployment is created for Himanshi before her individual wording,
-programme, family details and venue/contact scope have been prepared.
+## Shared source and explicit modes
+
+`variant.js` loads before `content.js` and selects `groom`, `bride` or `common`.
+The template, controller, styles and canonical event data are shared. Individual
+cards scope active programmes and contacts, while both formal introductions remain.
+The common card starts Himanshi-first and supports both family tabs.
+
+Run `npm run variant -- groom` on `card/shubham`, `npm run variant -- bride` on
+`card/himanshi`, or `npm run variant -- common` on `main` / `card/common` to refresh
+the selected mode and static HTML. Commit those two files and run `npm run check`.
+Publish the bride branch with `git push himanshi-pages card/himanshi:main` and the
+common branch with `git push origin main`. Shubham’s command is above. Shared
+source changes must be carried to the other branches before their next release.
+
+All three retain the approved boat and exclude PDF downloads and the removed
+विनीत block. See [printed-card revision](BRIDE_CARD_UPDATE.md).
