@@ -525,6 +525,7 @@ window.WEDDING = {
     "address": "मकान नंबर 23, लेन नंबर 11, इंद्रप्रस्थ कॉलोनी",
     "city": "अपर नत्थनपुर, जोगीवाला, देहरादून, उत्तराखंड",
     "mapsQuery": "House No 23, Lane No 11, Indraprastha Colony, Upper Natthanpur, Jogiwala, Dehradun",
+    "mapsUrl": "https://maps.app.goo.gl/9952QxdeUS1rqb4m6?g_st=iw",
     "isHome": true
   },
   "mehendiVenue": {
