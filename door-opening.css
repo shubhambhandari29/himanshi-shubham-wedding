@@ -1,0 +1,256 @@
+/* A decorated home entrance, independently layered for reliable door motion. */
+.door-opening {
+  --door-ink: #78464e;
+  --door-open-duration: 1300ms;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 160px 32px 65px;
+  overflow: hidden;
+  color: var(--door-ink);
+  background: radial-gradient(ellipse at 50% 40%,#fff8eb 0,#f3e1d2 48%,#e8cbc1 100%);
+}
+.door-opening::before {
+  content: '';
+  position: absolute;
+  inset: 20px;
+  border: 1px solid #a7835d44;
+  border-radius: 180px 180px 8px 8px / 90px 90px 8px 8px;
+  pointer-events: none;
+}
+.door-opening::after {
+  content: '';
+  position: absolute;
+  left: 15%;
+  right: 15%;
+  bottom: 40px;
+  height: 30px;
+  background: radial-gradient(ellipse,#63452729,transparent 70%);
+  pointer-events: none;
+}
+.door-opening .door-stage {
+  position: relative;
+  width: min(430px,100%);
+  height: 560px;
+  perspective: 1600px;
+  perspective-origin: 50% 50%;
+  margin: 0 auto;
+  filter: drop-shadow(0 18px 22px #62452626);
+}
+.door-opening .doorway-interior {
+  position: absolute;
+  inset: 15px;
+  border-radius: 35px 35px 0 0;
+  background: radial-gradient(ellipse at 50% 30%,#fff9ec,#f6e4ca);
+  box-shadow: inset 0 0 30px #9c6c3b17;
+}
+.door-opening .doorway-interior::after {
+  content: '';
+  position: absolute;
+  inset: 16px;
+  border: 1px solid #b98b5666;
+  border-radius: 70px 70px 0 0;
+}
+.door-opening .door-frame {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border: 17px solid #775034;
+  border-top-width: 25px;
+  border-bottom-width: 21px;
+  border-radius: 12px 12px 3px 3px;
+  box-shadow: inset 0 0 0 3px #b18454,0 0 0 3px #bd9869,0 6px 0 5px #744d32;
+  pointer-events: none;
+}
+.door-opening .door-frame::before {
+  content: '';
+  position: absolute;
+  left: -28px;
+  right: -28px;
+  top: -40px;
+  height: 22px;
+  background: linear-gradient(#ad8054,#70492f);
+  border: 2px solid #bb9663;
+  border-radius: 4px;
+}
+.door-opening .door-toran {
+  position: absolute;
+  top: -30px;
+  left: -7%;
+  z-index: 7;
+  width: 114%;
+  max-width: none;
+  height: 140px;
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 3px #70482025);
+}
+html[lang=hi] .door-opening .opening-mark {
+  position: absolute;
+  inset: -92px auto auto 50%;
+  transform: translateX(-50%);
+  width: 65px;
+  height: 65px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  z-index: 8;
+  pointer-events: none;
+}
+.door-opening .doorway-crest img { width: 100%; height: 100%; object-fit: contain; }
+.door-opening .door-leaf {
+  position: absolute;
+  top: 20px;
+  bottom: 19px;
+  width: calc(50% - 17px);
+  z-index: 3;
+  overflow: hidden;
+  border: 1px solid #694126;
+  background: repeating-linear-gradient(90deg,#855a38 0,#875c3a 12%,#754c30 13%,#9a6b45 26%);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform var(--door-open-duration) cubic-bezier(.25,.65,.2,1),box-shadow var(--door-open-duration);
+}
+.door-opening .door-leaf-left { left: 17px; transform-origin: 0 50%; transform: rotateY(0deg); box-shadow: inset -6px 0 12px #37200e55; }
+.door-opening .door-leaf-right { right: 17px; transform-origin: 100% 50%; transform: rotateY(0deg); box-shadow: inset 6px 0 12px #37200e55; }
+.door-opening .door-paint { display: block; width: 100%; height: 100%; object-fit: fill; }
+.door-opening .door-knocker {
+  position: absolute;
+  top: 60%;
+  width: 24px;
+  height: 31px;
+  border: 4px solid #d4ab65;
+  border-radius: 50%;
+  box-shadow: 1px 4px 4px #36200cb3,inset 0 0 0 1px #f5d897;
+  background: #38211433;
+}
+.door-opening .door-knocker::before { content: ''; position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #e1bb78; top: -9px; left: 3px; box-shadow: 0 2px 3px #4c2b17; }
+.door-opening .door-leaf-left .door-knocker { right: 18px; }
+.door-opening .door-leaf-right .door-knocker { left: 18px; }
+html[lang=hi] .door-opening .intro-initial {
+  position: absolute;
+  inset: 105px 28px 195px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 15px 8px;
+  background: radial-gradient(ellipse,#412b24e0 0,#452b2399 55%,transparent 75%);
+  color: #ffedc8;
+  text-shadow: 0 2px 3px #2d180e;
+  pointer-events: none;
+  opacity: 1;
+  transform: none;
+  transition: opacity 180ms ease,transform 250ms ease;
+}
+html[lang=hi] .door-opening .intro-initial .overline { font: 400 18px/1.9 var(--font-formal); color: #f0ce90; letter-spacing: normal; margin: 0 0 4px; }
+html[lang=hi] .door-opening .opening-script { font-size: 36px; line-height: 1.8; margin: 0 0 4px; color: #fff0ce; }
+html[lang=hi] .door-opening .initial-names { font-size: 25px; line-height: 1.95; margin: 0 0 7px; color: #fff0ce; }
+html[lang=hi] .door-opening .initial-names span { font-size: .65em; margin: 0 5px; }
+html[lang=hi] .door-opening .intro-to { font: 400 16px/1.9 var(--font-info); color: #f3dcaf; margin: 0; }
+.door-opening .door-tap {
+  position: absolute;
+  inset: 20px 17px;
+  z-index: 6;
+  width: calc(100% - 34px);
+  height: calc(100% - 40px);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 180ms ease;
+}
+.door-opening .door-tap:focus-visible { outline: 3px solid #f9d48b; outline-offset: -8px; }
+.door-opening .tap-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 11px 30px;
+  border: 1px solid #d4ac70;
+  border-radius: 30px;
+  background: #fff1d8;
+  box-shadow: 0 4px 12px #2e190e44;
+  color: #75434d;
+  font: 400 18px/1.8 var(--font-info);
+  white-space: nowrap;
+}
+html[lang=hi] .door-opening .intro-welcome {
+  position: absolute;
+  inset: 22px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 35px 22px 25px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: auto;
+  transform: scale(.97);
+  transition: opacity 550ms 220ms ease,transform 700ms 220ms ease,visibility 0s 220ms;
+}
+html[lang=hi] .door-opening .intro-welcome>p:first-child { font: 400 18px/1.9 var(--font-formal); color: #94723d; margin: 0 0 3px; }
+html[lang=hi] .door-opening .intro-welcome h1 { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; margin: 0; font-size: 42px; line-height: 1.8; color: var(--door-ink); }
+html[lang=hi] .door-opening .intro-welcome h1>em { font-size: 22px; line-height: 1.7; margin: 0; }
+html[lang=hi] .door-opening .intro-welcome .floral-divider { margin: 2px 0; }
+.door-opening .welcome-date { font: 400 19px/1.9 var(--font-info); color: #765d49; }
+.door-opening .welcome-city { font: 400 16px/1.9 var(--font-info); color: #765d49; }
+.door-opening .scroll-cue { position: static; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; margin-top: 9px; padding: 10px 20px; border: 1px solid #81454f; border-radius: 28px; color: #fff5e6; background: #81454f; opacity: 1; pointer-events: auto; transform: none; font: 400 16px/1.8 var(--font-info); }
+.door-opening .skip-intro { position: absolute; top: 22px; right: 30px; z-index: 9; background: transparent; border: 0; border-bottom: 1px solid #99795466; color: #6e5140; min-height: 44px; font: 400 15px/1.8 var(--font-info); padding: 7px 0; }
+.door-opening[data-stage=opening] .door-leaf-left,.door-opening[data-stage=revealed] .door-leaf-left { transform: rotateY(-155deg); box-shadow: none; }
+.door-opening[data-stage=opening] .door-leaf-right,.door-opening[data-stage=revealed] .door-leaf-right { transform: rotateY(155deg); box-shadow: none; }
+.door-opening[data-stage=revealed] .door-leaf { visibility: hidden; pointer-events: none; }
+html[lang=hi] .door-opening[data-stage=opening] .intro-initial,html[lang=hi] .door-opening[data-stage=revealed] .intro-initial { opacity: 0; visibility: hidden; transform: translateY(-3px); }
+.door-opening[data-stage=opening] .door-tap { opacity: 0; pointer-events: none; }
+html[lang=hi] .door-opening[data-stage=opening] .intro-welcome,html[lang=hi] .door-opening[data-stage=revealed] .intro-welcome { opacity: 1; visibility: visible; transform: none; }
+.door-opening.instant * { transition: none!important; animation: none!important; }
+.door-opening [hidden] { display: none!important; }
+@media(max-width:600px) {
+  .door-opening { padding: 150px 28px 60px; }
+  .door-opening::before { inset: 12px; border-radius: 120px 120px 6px 6px / 80px 80px 6px 6px; }
+  .door-opening .door-stage { height: 510px; }
+  .door-opening .door-frame { border-left-width: 12px; border-right-width: 12px; }
+  .door-opening .door-leaf { width: calc(50% - 12px); }
+  .door-opening .door-leaf-left { left: 12px; }
+  .door-opening .door-leaf-right { right: 12px; }
+  .door-opening .door-tap { left: 12px; right: 12px; width: calc(100% - 24px); }
+  .door-opening .door-toran { height: 120px; }
+  html[lang=hi] .door-opening .opening-mark { top: -82px; width: 60px; height: 60px; }
+  html[lang=hi] .door-opening .intro-initial { inset: 91px 17px 165px; padding: 13px 8px; }
+  html[lang=hi] .door-opening .intro-initial .overline { font-size: 17px; }
+  html[lang=hi] .door-opening .opening-script { font-size: 31px; }
+  html[lang=hi] .door-opening .initial-names { font-size: 22px; }
+  html[lang=hi] .door-opening .initial-names span { margin: 0 3px; }
+  html[lang=hi] .door-opening .intro-to { font-size: 16px; }
+  .door-opening .door-leaf-left .door-knocker { right: 12px; }
+  .door-opening .door-leaf-right .door-knocker { left: 12px; }
+  html[lang=hi] .door-opening .intro-welcome { inset: 20px 15px; padding: 30px 13px 18px; gap: 5px; }
+  html[lang=hi] .door-opening .intro-welcome h1 { font-size: 36px; }
+  html[lang=hi] .door-opening .intro-welcome h1>em { font-size: 20px; }
+  html[lang=hi] .door-opening .intro-welcome>p:first-child { font-size: 17px; }
+  .door-opening .welcome-date { font-size: 18px; }
+  .door-opening .welcome-city { font-size: 16px; }
+  .door-opening .skip-intro { right: 25px; font-size: 14px; }
+}
+@media(max-width:375px) {
+  .door-opening { padding-left: 24px; padding-right: 24px; }
+  html[lang=hi] .door-opening .initial-names { font-size: 21px; }
+  html[lang=hi] .door-opening .intro-welcome h1 { font-size: 34px; }
+}
+@media(prefers-reduced-motion:reduce) { .door-opening * { transition: none!important; animation: none!important; } }
+@supports not (height:100svh) { .door-opening { min-height:100vh; } }

@@ -1,3 +1,5 @@
+> Superseded on `card/shubham` by the [wooden-door opening](DOOR_OPENING.md). This document records the earlier paper-card trial.
+
 # Unfolding wedding card
 
 Implemented on `card/shubham`, replacing the boat/water/flower homepage.

@@ -8,20 +8,23 @@
   <title>शुभम संग हिमांशी · शुभ विवाह का स्नेहिल आमंत्रण</title>
   <link rel="preload" href="assets/fonts/amita-regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="preload" href="assets/logo-monogram.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=unfold-card-1">
-  <link rel="stylesheet" href="celebrations.css?v=unfold-card-1">
-  <link rel="stylesheet" href="typography.css?v=unfold-card-1">
-  <link rel="stylesheet" href="card-opening.css?v=unfold-card-1">
-  <script src="content.js?v=unfold-card-1" defer></script>
-  <script src="script.js?v=unfold-card-1" defer></script>
+  <link rel="stylesheet" href="style.css?v=opening-doors-1">
+  <link rel="stylesheet" href="celebrations.css?v=opening-doors-1">
+  <link rel="stylesheet" href="typography.css?v=opening-doors-1">
+  <link rel="stylesheet" href="door-opening.css?v=opening-doors-1">
+  <script src="content.js?v=opening-doors-1" defer></script>
+  <script src="script.js?v=opening-doors-1" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#invitation">निमंत्रण पर जाएँ</a>
-  <section class="card-opening" id="home" aria-label="शुभम संग हिमांशी का स्नेहिल विवाह पत्र" data-stage="idle">
+  <section class="door-opening" id="home" aria-label="शुभम संग हिमांशी के विवाह का स्वागत द्वार" data-stage="idle">
     <button id="skip-intro" class="skip-intro" type="button">सीधे निमंत्रण देखें <span data-icon="skip"></span></button>
-    <div class="card-stage">
-      <div class="card-paper" aria-hidden="true"></div>
-      <div class="intro-welcome" id="card-welcome" aria-hidden="false">
+    <div class="door-stage">
+      <span class="opening-mark doorway-crest" aria-hidden="true"><img fetchpriority="high" class="couple-logo" src="assets/logo-monogram.webp" alt="शुभम और हिमांशी का लोगो" width="1254" height="1254"></span>
+      <div class="door-frame" aria-hidden="true"></div>
+      <img class="door-toran" src="assets/ornaments/door-toran.webp" alt="" aria-hidden="true" width="1000" height="336" fetchpriority="high">
+      <div class="doorway-interior" aria-hidden="true"></div>
+      <div class="intro-welcome" id="door-welcome" aria-hidden="false">
         <p>शुभ विवाह</p>
         <h1><span>शुभम</span><em>संग</em><span>हिमांशी</span></h1>
         <div class="floral-divider" aria-hidden="true"><span>❧</span><i>✿</i><span>❧</span></div>
@@ -29,17 +32,16 @@
         <p class="welcome-city">शिवप्रिया फार्म्स, देहरादून</p>
         <a class="scroll-cue" href="#invitation">निमंत्रण देखें <span data-icon="down"></span></a>
       </div>
-      <div class="card-fold card-fold-left" aria-hidden="true"><span class="cover-corner cover-corner-top"></span><span class="cover-corner cover-corner-bottom"></span></div>
-      <div class="card-fold card-fold-right" aria-hidden="true"><span class="cover-corner cover-corner-top"></span><span class="cover-corner cover-corner-bottom"></span></div>
+      <div class="door-leaf door-leaf-left" aria-hidden="true"><img class="door-paint" src="assets/ornaments/door-left.webp" alt="" width="325" height="1000" fetchpriority="high"><span class="door-knocker"></span></div>
+      <div class="door-leaf door-leaf-right" aria-hidden="true"><img class="door-paint" src="assets/ornaments/door-right.webp" alt="" width="325" height="1000" fetchpriority="high"><span class="door-knocker"></span></div>
       <div class="intro-initial">
         <p class="overline">शुभ विवाह</p>
-        <p class="opening-script">स्नेहिल आमंत्रण</p>
+        <p class="opening-script">सुस्वागतम्</p>
         <p class="initial-names">शुभम <span>संग</span> हिमांशी</p>
         <p class="intro-to">10 फ़रवरी 2027 · देहरादून</p>
       </div>
-      <button class="card-tap" id="open-card" type="button" aria-label="शुभम संग हिमांशी का विवाह पत्र खोलें" aria-expanded="false" aria-controls="card-welcome">
-        <span class="opening-mark wax-seal" aria-hidden="true"><img fetchpriority="high" class="couple-logo" src="assets/logo-monogram.webp" alt="शुभम और हिमांशी का लोगो" width="1254" height="1254"></span>
-        <span class="tap-cue">निमंत्रण खोलें <span data-icon="reveal"></span></span>
+      <button class="door-tap" id="open-doors" type="button" aria-label="शुभम संग हिमांशी के विवाह में पधारिए, निमंत्रण के द्वार खोलें" aria-expanded="false" aria-controls="door-welcome">
+        <span class="tap-cue">पधारिए <span data-icon="reveal"></span></span>
       </button>
     </div>
     <p class="intro-status sr-only" role="status" aria-live="polite"></p>
@@ -156,6 +158,6 @@
   <button id="music-toggle" class="music-toggle" type="button" aria-pressed="false" hidden><span data-icon="play"></span> संगीत चलाएँ</button><audio id="background-music" loop preload="none"></audio><span id="music-status" class="sr-only" role="status" aria-live="polite"></span>
   <div class="toast" role="status" aria-live="polite"></div>
   <dialog id="photo-dialog" class="photo-dialog" aria-label="हमारी तस्वीरें"><div class="lightbox-toolbar"><span class="album-brand"><img class="compact-logo" src="assets/logo-monogram.webp" alt="शुभम और हिमांशी का लोगो" width="96" height="96"><small>हमारी तस्वीरें</small></span><button id="photo-close" class="round-button" type="button" aria-label="तस्वीर बंद करें"><span data-icon="close"></span></button></div><div class="lightbox-stage"><button id="photo-prev" class="round-button" type="button" aria-label="पिछली तस्वीर"><span data-icon="left"></span></button><img id="lightbox-image" alt=""><button id="photo-next" class="round-button" type="button" aria-label="अगली तस्वीर"><span data-icon="right"></span></button></div><div class="lightbox-caption"><p id="photo-caption"></p><span id="photo-counter" aria-live="polite"></span></div></dialog>
-  <noscript><style>.card-opening .intro-initial,.card-opening .card-fold,.card-opening .card-tap,#skip-intro,.scratch-card canvas,.scratch-sheen,#scratch-hint,#reveal-date{display:none!important}.card-opening .intro-welcome{opacity:1!important;visibility:visible!important;transform:none!important}.card-opening .scroll-cue{opacity:1!important;pointer-events:auto!important}#date-details{display:block!important}</style><div class="noscript-note">आप सादर आमंत्रित हैं: 10 फ़रवरी 2027, शिवप्रिया फार्म्स, देहरादून। आगमन रात्रि 8:00 बजे है। विवाह संस्कार शुभलग्नानुसार होंगे। समारोहों की जानकारी मुख्य निमंत्रण में देखें। तस्वीरें देखने के लिए अपने ब्राउज़र में जावास्क्रिप्ट चालू करें।</div></noscript>
+  <noscript><style>.door-opening .intro-initial,.door-opening .door-leaf,.door-opening .door-tap,#skip-intro,.scratch-card canvas,.scratch-sheen,#scratch-hint,#reveal-date{display:none!important}.door-opening .intro-welcome{opacity:1!important;visibility:visible!important;transform:none!important}.door-opening .scroll-cue{opacity:1!important;pointer-events:auto!important}#date-details{display:block!important}</style><div class="noscript-note">आप सादर आमंत्रित हैं: 10 फ़रवरी 2027, शिवप्रिया फार्म्स, देहरादून। आगमन रात्रि 8:00 बजे है। विवाह संस्कार शुभलग्नानुसार होंगे। समारोहों की जानकारी मुख्य निमंत्रण में देखें। तस्वीरें देखने के लिए अपने ब्राउज़र में जावास्क्रिप्ट चालू करें।</div></noscript>
 </body>
 </html>

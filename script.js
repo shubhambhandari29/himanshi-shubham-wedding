@@ -63,13 +63,13 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => $('.toast').classList.remove('show'), 4500);
   }
 
-  // The paper-card opening has no dependency on image decoding or CSS events.
-  const opening = $('.card-opening');
-  const tapButton = $('#open-card');
+  // The welcoming doors has no dependency on image decoding or CSS events.
+  const opening = $('.door-opening');
+  const tapButton = $('#open-doors');
   const skipButton = $('#skip-intro');
   const introDuration = Number(config.motion.introDuration) || 1300;
   let introState = 'idle', introTimer, introFocusRequested=false;
-  opening.style.setProperty('--card-open-duration', `${introDuration}ms`);
+  opening.style.setProperty('--door-open-duration', `${introDuration}ms`);
   $('.intro-welcome').setAttribute('aria-hidden','true');
   $('.scroll-cue').setAttribute('tabindex','-1');
   function finishIntro({instant = false} = {}) {
@@ -93,14 +93,14 @@
     introFocusRequested=document.activeElement===tapButton;
     if(motion.matches){finishIntro({instant:true});return;}
     introState='opening'; opening.dataset.stage='opening';
-    $('.intro-status').textContent='विवाह पत्र खुल रहा है।';
+    $('.intro-status').textContent='स्वागत के द्वार खुल रहे हैं।';
     tapButton.disabled=true;tapButton.setAttribute('aria-expanded','true');
     $('.intro-initial').setAttribute('aria-hidden','true');
     // Timed fallback completes even if Safari suppresses transition events.
     introTimer=setTimeout(()=>finishIntro(),introDuration+180);
   }
   opening.addEventListener('transitionend',event=>{
-    if(introState==='opening'&&event.propertyName==='transform'&&event.target.classList.contains('card-fold'))finishIntro();
+    if(introState==='opening'&&event.propertyName==='transform'&&event.target.classList.contains('door-leaf'))finishIntro();
   });
   tapButton.addEventListener('click',startIntro);
   skipButton.addEventListener('click',() => finishIntro({instant:true}));
