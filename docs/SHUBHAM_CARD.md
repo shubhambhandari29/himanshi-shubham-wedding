@@ -19,7 +19,7 @@ The common version is preserved on its own branch; `main` is unchanged.
   removed from this branch’s active configuration and rendered invitation.
 - The closing invitation is from भंडारी परिवार. Only its three confirmed numbers
   have call and WhatsApp actions.
-- Couple photos, the supplied logo, music, fonts, boat opening, scratch date,
+- Couple photos, the supplied logo, music, fonts, unfolding-card opening, scratch date,
   photo viewer, maps and calendar actions are retained.
 
 `invitationSide` fixes the programme to `groom`; `nameOrder` specifies groom first.

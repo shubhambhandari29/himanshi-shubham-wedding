@@ -1,0 +1,295 @@
+/* A self-contained paper opening. The rest of the invitation keeps its template. */
+.card-opening {
+  --paper: #fff5e6;
+  --paper-edge: #c6a478;
+  --card-ink: #75434d;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 90px 32px 65px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 42%,#fff6e8 0,#f3dfd3 52%,#e6c4bd 100%);
+  color: var(--card-ink);
+}
+.card-opening::before {
+  content: '';
+  position: absolute;
+  inset: 20px;
+  border: 1px solid #a47f6244;
+  border-radius: 160px 160px 12px 12px / 80px 80px 12px 12px;
+  pointer-events: none;
+}
+.card-opening::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: .08;
+  z-index: 8;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h180v180H0z' filter='url(%23paper)' opacity='.6'/%3E%3C/svg%3E");
+}
+.card-opening .card-stage {
+  position: relative;
+  width: min(600px,100%);
+  height: 490px;
+  perspective: 1600px;
+  perspective-origin: 50% 50%;
+  margin: 15px auto;
+  filter: drop-shadow(0 22px 25px #68423522);
+}
+.card-opening .card-paper {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--paper-edge);
+  border-radius: 12px;
+  background: var(--paper);
+}
+.card-opening .card-paper::after {
+  content: '';
+  position: absolute;
+  inset: 15px;
+  border: 1px solid #c6a47870;
+  border-radius: 7px;
+}
+.card-opening .card-fold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  z-index: 3;
+  border: 1px solid var(--paper-edge);
+  background: linear-gradient(115deg,#fff4e4,#f5e5ce);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform var(--card-open-duration,1300ms) cubic-bezier(.25,.65,.2,1),box-shadow var(--card-open-duration,1300ms);
+}
+.card-opening .card-fold::before {
+  content: '';
+  position: absolute;
+  inset: 15px;
+  border: 1px solid #be986575;
+  border-radius: 5px;
+}
+.card-opening .card-fold-left {
+  left: 0;
+  border-radius: 12px 0 0 12px;
+  transform-origin: 0 50%;
+  transform: rotateY(0deg);
+  box-shadow: inset -9px 0 18px #ad885118;
+}
+.card-opening .card-fold-right {
+  right: 0;
+  border-radius: 0 12px 12px 0;
+  transform-origin: 100% 50%;
+  transform: rotateY(0deg);
+  box-shadow: inset 9px 0 18px #ad88511b;
+}
+.card-opening .cover-corner {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border: 1px solid #a6804d88;
+  border-radius: 0 80% 0 80%;
+}
+.card-opening .cover-corner-top { top: 26px; }
+.card-opening .cover-corner-bottom { bottom: 26px; rotate: 180deg; }
+.card-opening .card-fold-left .cover-corner { left: 26px; }
+.card-opening .card-fold-right .cover-corner { right: 26px; transform: scaleX(-1); }
+html[lang=hi] .card-opening .intro-initial {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 25px 150px;
+  pointer-events: none;
+  opacity: 1;
+  transform: none;
+  transition: opacity 220ms ease,transform 300ms ease;
+}
+html[lang=hi] .card-opening .intro-initial .overline {
+  font-family: var(--font-formal);
+  font-size: 18px;
+  line-height: 1.9;
+  letter-spacing: normal;
+  margin: 0 0 7px;
+  color: #8a6946;
+}
+html[lang=hi] .card-opening .opening-script {
+  font-size: 35px;
+  line-height: 1.8;
+  margin: 0 0 6px;
+  color: var(--card-ink);
+}
+html[lang=hi] .card-opening .initial-names {
+  font-size: 30px;
+  line-height: 1.9;
+  margin: 0 0 8px;
+  color: var(--card-ink);
+}
+html[lang=hi] .card-opening .initial-names span { font-size: .65em; margin: 0 8px; }
+html[lang=hi] .card-opening .intro-to {
+  font: 400 16px/1.9 var(--font-info);
+  margin: 0;
+  color: #765d49;
+}
+.card-opening .card-tap {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 12px;
+  padding: 0;
+  background: transparent;
+  color: var(--card-ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 200ms ease;
+}
+.card-opening .card-tap:focus-visible { outline: 3px solid #81454f; outline-offset: 7px; }
+html[lang=hi] .card-opening .opening-mark {
+  position: absolute;
+  inset: auto auto 99px 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 80px;
+  display: grid;
+  place-items: center;
+  background: #efcfbd;
+  border: 1px solid #b58c60;
+  outline: 3px solid #f4dfc9;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 5px #c29d7150,0 4px 9px #76513225;
+  color: var(--card-ink);
+}
+.card-opening .wax-seal img { width: 72%; height: 72%; object-fit: contain; }
+.card-opening .tap-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 30px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 22px;
+  border: 1px solid #9a705d77;
+  border-radius: 30px;
+  font: 400 16px/1.8 var(--font-info);
+  white-space: nowrap;
+}
+html[lang=hi] .card-opening .intro-welcome {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 30px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: auto;
+  transform: scale(.97);
+  transition: opacity 550ms 250ms ease,transform 700ms 250ms ease,visibility 0s 250ms;
+}
+html[lang=hi] .card-opening .intro-welcome>p:first-child {
+  font: 400 19px/1.9 var(--font-formal);
+  margin: 0;
+  color: #8a6946;
+}
+html[lang=hi] .card-opening .intro-welcome h1 {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 0;
+  font-size: 43px;
+  line-height: 1.9;
+  color: var(--card-ink);
+}
+html[lang=hi] .card-opening .intro-welcome h1>em { font-size: 24px; line-height: 1.8; margin: 0; }
+.card-opening .intro-welcome .floral-divider { margin: 0; }
+.card-opening .welcome-date { font: 400 20px/1.9 var(--font-info); color: #765d49; }
+.card-opening .welcome-city { font: 400 17px/1.9 var(--font-info); color: #765d49; }
+.card-opening .scroll-cue {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  margin-top: 12px;
+  padding: 10px 20px;
+  border: 1px solid #81454f;
+  border-radius: 28px;
+  color: #fff5e6;
+  background: #81454f;
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+  font: 400 16px/1.8 var(--font-info);
+}
+.card-opening .skip-intro {
+  position: absolute;
+  top: 23px;
+  right: 32px;
+  z-index: 9;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid #99795466;
+  color: #6e5140;
+  min-height: 44px;
+  font: 400 15px/1.8 var(--font-info);
+  padding: 7px 0;
+}
+.card-opening[data-stage=opening] .card-fold-left,.card-opening[data-stage=revealed] .card-fold-left { transform: rotateY(-165deg); box-shadow: none; }
+.card-opening[data-stage=opening] .card-fold-right,.card-opening[data-stage=revealed] .card-fold-right { transform: rotateY(165deg); box-shadow: none; }
+html[lang=hi] .card-opening[data-stage=opening] .intro-initial,html[lang=hi] .card-opening[data-stage=revealed] .intro-initial { opacity: 0; visibility: hidden; transform: translateY(-4px); }
+.card-opening[data-stage=opening] .card-tap { opacity: 0; pointer-events: none; }
+html[lang=hi] .card-opening[data-stage=opening] .intro-welcome,html[lang=hi] .card-opening[data-stage=revealed] .intro-welcome { opacity: 1; visibility: visible; transform: none; }
+.card-opening.instant * { transition: none!important; animation: none!important; }
+.card-opening [hidden] { display: none!important; }
+@media(max-width:600px) {
+  .card-opening { padding: 82px 28px 55px; min-height: 100svh; }
+  .card-opening::before { inset: 12px; border-radius: 100px 100px 10px 10px / 65px 65px 10px 10px; }
+  .card-opening .card-stage { height: 465px; margin: 10px auto; }
+  .card-opening .skip-intro { right: 26px; top: 21px; font-size: 14px; }
+  html[lang=hi] .card-opening .intro-initial { padding: 28px 18px 155px; }
+  html[lang=hi] .card-opening .intro-initial .overline { font-size: 17px; margin-bottom: 10px; }
+  html[lang=hi] .card-opening .opening-script { font-size: 29px; margin-bottom: 10px; }
+  html[lang=hi] .card-opening .initial-names { font-size: 24px; line-height: 1.95; }
+  html[lang=hi] .card-opening .initial-names span { margin: 0 4px; }
+  html[lang=hi] .card-opening .intro-to { font-size: 15px; }
+  html[lang=hi] .card-opening .opening-mark { width: 72px; height: 72px; bottom: 97px; }
+  html[lang=hi] .card-opening .intro-welcome { padding: 26px 20px; gap: 4px; }
+  html[lang=hi] .card-opening .intro-welcome h1 { flex-direction: column; font-size: 36px; line-height: 1.75; gap: 0; }
+  html[lang=hi] .card-opening .intro-welcome h1>em { font-size: 20px; line-height: 1.7; }
+  html[lang=hi] .card-opening .intro-welcome>p:first-child { font-size: 17px; margin-bottom: 6px; }
+  .card-opening .welcome-date { font-size: 18px; }
+  .card-opening .welcome-city { font-size: 16px; }
+  .card-opening .scroll-cue { margin-top: 12px; }
+  .card-opening .cover-corner { width: 26px; height: 26px; }
+  .card-opening .card-fold-left .cover-corner { left: 22px; }
+  .card-opening .card-fold-right .cover-corner { right: 22px; }
+}
+@media(max-width:375px) {
+  .card-opening { padding-left: 24px; padding-right: 24px; }
+  html[lang=hi] .card-opening .opening-script { font-size: 27px; }
+  html[lang=hi] .card-opening .initial-names { font-size: 22px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .card-opening * { transition: none!important; animation: none!important; }
+}
+@supports not (height:100svh) { .card-opening { min-height:100vh; } }

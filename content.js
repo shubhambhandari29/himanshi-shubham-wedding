@@ -23,7 +23,7 @@ window.WEDDING = {
   // Use international digits only, e.g. a confirmed Indian number prefixed with 91.
   // Confirmed family numbers only; do not assign any number to an individual.
   music: {src: 'assets/Sajna%20-Darshan%20Raval%20%28Audio%20Song%29%20%23DD.mp3', title: 'सजना', enabled: true, volume: 0.4, source: 'user-provided', licence: null},
-  motion: {introDuration: 4800, ambient: true, leafDuration: 12000, boatBobDuration: 5000, petalDuration: 17000, rippleDuration: 2600, scratchThreshold: 0.40, scratchBrush: 34},
+  motion: {introDuration: 1300, scratchThreshold: 0.40, scratchBrush: 34},
   groomHomeVenue: {name: 'भंडारी निवास', shortLabel: 'भंडारी निवास, हर्रावाला', address: 'सिद्धपुरम, गली नंबर 3, हर्रावाला', city: 'देहरादून, उत्तराखंड', mapsUrl: 'https://maps.app.goo.gl/T5PzBUmyjkBatVS26', isHome: true},
   // Original decorative miniatures; these illustrate the functions, not the actual venues.
   eventArtwork: {

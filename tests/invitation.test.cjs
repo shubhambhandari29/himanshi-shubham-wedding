@@ -8,7 +8,7 @@ const cssTree=require('css-tree');
 const root=path.join(__dirname,'..');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 
-function setup({url='http://localhost:5173/',reduced=false,canvas=true,music=false,clipboard=false,dpr=1,observeTimeline=false,weddingTime=undefined,autoplayAllowed=false}={}) {
+function setup({url='http://localhost:5173/',reduced=false,canvas=true,music=false,clipboard=false,dpr=1,observeTimeline=false,weddingTime=undefined,autoplayAllowed=false,introDuration=undefined}={}) {
   const errors=[],downloads=[],opened=[],copied=[],animations=[],observers=[];
   const virtualConsole=new VirtualConsole();virtualConsole.on('jsdomError',error=>errors.push(error));
   const dom=new JSDOM(html.replace(/<noscript>[\s\S]*?<\/noscript>/g,''),{url,runScripts:'outside-only',pretendToBeVisual:true,virtualConsole});
@@ -38,12 +38,13 @@ function setup({url='http://localhost:5173/',reduced=false,canvas=true,music=fal
   };
   w.HTMLElement.prototype.getBoundingClientRect=function(){
     if(this.matches?.('.scratch-card, .scratch-card canvas'))return {x:0,y:0,left:0,top:0,right:150,bottom:158,width:150,height:158};
-    if(this.matches?.('.water-opening'))return{left:0,top:0,width:390,height:844,right:390,bottom:844};
+    if(this.matches?.('.card-opening'))return{left:0,top:0,width:390,height:844,right:390,bottom:844};
     if(this.matches?.('.photo-memory'))return{left:0,top:0,width:300,height:400,right:300,bottom:400};
     return{left:0,top:0,width:0,height:0,right:0,bottom:0};
   };
   w.Element.prototype.setPointerCapture=function(){};w.Element.prototype.releasePointerCapture=function(){};
   w.eval(fs.readFileSync(path.join(root,'content.js'),'utf8'));
+  if(introDuration!==undefined)w.WEDDING.motion.introDuration=introDuration;
   if(weddingTime!==undefined)w.WEDDING.events.find(event=>event.id==='wedding').time=weddingTime;
   if(music===false)w.WEDDING.music={src:null,title:null,licence:null};
   if(music===true)w.WEDDING.music={src:'licensed-test-track.mp3',title:'Test track',licence:'Test fixture only'};
@@ -61,15 +62,15 @@ function submit(env,action){env.d.querySelector('#rsvp-form').dispatchEvent(new 
 function selectEvent(env,id,count=1){const checkbox=env.d.getElementById('attend-'+id);checkbox.checked=true;checkbox.dispatchEvent(new env.w.Event('change',{bubbles:true}));const number=env.d.getElementById('count-'+id);number.value=String(count);number.dispatchEvent(new env.w.Event('input',{bubbles:true}))}
 const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
 
- test('opening moves through idle, sailing, skip, and never replays on side changes',t=>{
+ test('opening moves through idle, opening, skip, and never replays on side changes',t=>{
   const env=setup();t.after(env.close);const{d,w}=env;
-  assert.equal(w.WeddingApp.getState().intro,'idle');
-  d.querySelector('#water-tap').click();assert.equal(w.WeddingApp.getState().intro,'sailing');assert(d.querySelector('.water-ripple'));
-  d.querySelector('#skip-intro').click();assert.equal(w.WeddingApp.getState().intro,'revealed');assert(d.querySelector('#water-tap').hidden);assert(d.querySelector('#skip-intro').hidden);assert.equal(d.querySelector('.intro-welcome').getAttribute('aria-hidden'),'false');
+  assert.equal(w.WeddingApp.getState().intro,'idle');assert.equal(d.querySelector('#open-card').tagName,'BUTTON');assert.equal(d.querySelector('#open-card').getAttribute('aria-controls'),'card-welcome');
+  d.querySelector('#open-card').click();assert.equal(w.WeddingApp.getState().intro,'opening');assert.equal(d.querySelector('#open-card').getAttribute('aria-expanded'),'true');assert(!d.querySelector('.boat-route,.lotus-layer,.water-ripple'));
+  d.querySelector('#skip-intro').click();assert.equal(w.WeddingApp.getState().intro,'revealed');assert(d.querySelector('#open-card').hidden);assert(d.querySelector('#skip-intro').hidden);assert.equal(d.querySelector('.intro-welcome').getAttribute('aria-hidden'),'false');
   w.WeddingApp.setSide('bride');assert.equal(w.WeddingApp.getState().intro,'revealed');
   w.WeddingApp.startIntro();assert.equal(w.WeddingApp.getState().intro,'revealed');assert.equal(env.opened.length,0);assert.equal(env.errors.length,0);
  });
- test('reduced motion immediately gives the complete usable invitation',t=>{const env=setup({reduced:true});t.after(env.close);assert.equal(env.w.WeddingApp.getState().intro,'revealed');assert(env.d.querySelector('.water-opening').classList.contains('instant'));assert(!env.d.querySelector('#rsvp'));assert.equal(env.errors.length,0)});
+ test('reduced motion immediately gives the complete usable invitation',t=>{const env=setup({reduced:true});t.after(env.close);assert.equal(env.w.WeddingApp.getState().intro,'revealed');assert(env.d.querySelector('.card-opening').classList.contains('instant'));assert(!env.d.querySelector('#rsvp'));assert.equal(env.errors.length,0)});
  test('scratch removes real cover pixels and completes at the configured threshold',t=>{
   const env=setup();t.after(env.close);const canvas=env.d.querySelector('.scratch-card canvas'),native=env.getBacking(canvas),ctx=native.getContext('2d');
   assert.equal(ctx.getImageData(75,79,1,1).data[3],255);
@@ -117,7 +118,7 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
   for(const anchor of d.querySelectorAll('a[href^="#"]'))assert(d.querySelector(anchor.getAttribute('href')),anchor.href);
   const ids=[...d.querySelectorAll('[id]')].map(element=>element.id);assert.equal(new Set(ids).size,ids.length);
   assert(!d.querySelector('#rsvp-form'));assert(!/fetch\(|XMLHttpRequest|localStorage|sessionStorage/.test(fs.readFileSync(path.join(root,'script.js'),'utf8')));
-  const source=['style.css','celebrations.css','typography.css'].map(file=>fs.readFileSync(path.join(root,file),'utf8')).join('\n'),errors=[];cssTree.parse(source,{onParseError:error=>errors.push(error.message)});assert.deepEqual(errors,[]);assert.match(source,/\.scratch-card canvas\{[^}]*touch-action:none/);assert(!/body[^}]*touch-action:none/.test(source));assert.match(source,/@media\(prefers-reduced-motion:reduce\)/);assert.match(source,/@media\(max-width:360px\)/);assert.equal(env.errors.length,0);
+  const source=['style.css','celebrations.css','typography.css','card-opening.css'].map(file=>fs.readFileSync(path.join(root,file),'utf8')).join('\n'),errors=[];cssTree.parse(source,{onParseError:error=>errors.push(error.message)});assert.deepEqual(errors,[]);assert.match(source,/\.scratch-card canvas\{[^}]*touch-action:none/);assert(!/body[^}]*touch-action:none/.test(source));assert.match(source,/@media\(prefers-reduced-motion:reduce\)/);assert.match(source,/@media\(max-width:360px\)/);assert.equal(env.errors.length,0);
  });
 
  test('high-density canvases keep pointer coordinates aligned with the CSS card',t=>{
@@ -267,7 +268,7 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
     const text=d.querySelector(selector).textContent;assert(text.indexOf('शुभम')>=0);assert(text.indexOf('शुभम')<text.indexOf('हिमांशी'),selector);
   }
   assert(d.title.startsWith('शुभम संग हिमांशी'));assert(d.querySelector('meta[name=description]').content.startsWith('शुभम संग हिमांशी'));
-  assert(d.querySelector('#water-tap').getAttribute('aria-label').startsWith('शुभम संग हिमांशी'));
+  assert(d.querySelector('#open-card').getAttribute('aria-label').startsWith('शुभम संग हिमांशी'));
   w.WeddingApp.finishIntro({instant:true});assert(d.querySelector('.intro-status').textContent.startsWith('शुभम संग हिमांशी'));
   assert.match(w.WeddingApp.calendarText(w.WEDDING.events.find(e=>e.id==='wedding')),/SUMMARY:शुभम संग हिमांशी — शुभ विवाह/);assert.equal(env.errors.length,0);
  });
@@ -325,7 +326,7 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
 
  test('music autoplays when permitted and first invitation tap retries blocked autoplay',async t=>{
   const allowed=setup({music:true,autoplayAllowed:true});t.after(allowed.close);await tick();assert.equal(allowed.audioPlays(),1);assert.equal(allowed.d.querySelector('#music-toggle').getAttribute('aria-pressed'),'true');
-  const blocked=setup({music:true});t.after(blocked.close);await tick();assert.equal(blocked.audioPlays(),0);blocked.d.querySelector('#water-tap').click();await tick();assert.equal(blocked.audioPlays(),1);
+  const blocked=setup({music:true});t.after(blocked.close);await tick();assert.equal(blocked.audioPlays(),0);blocked.d.querySelector('#open-card').click();await tick();assert.equal(blocked.audioPlays(),1);
   blocked.d.querySelector('#music-toggle').click();await tick();assert(blocked.d.querySelector('audio').paused);blocked.w.WeddingApp.setSide('bride');await tick();assert(blocked.d.querySelector('audio').paused);assert.equal(blocked.audioPlays(),1);
  });
 
@@ -482,7 +483,7 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
  });
 
  test('regular font roles are centralized and decorative headings use Amita while event names lead timings',t=>{
-  const env=setup();t.after(env.close);const{d,w}=env;const css=fs.readFileSync(path.join(root,'typography.css'),'utf8');const style=d.createElement('style');style.textContent=['style.css','celebrations.css','typography.css'].map(file=>fs.readFileSync(path.join(root,file),'utf8')).join('\n');d.head.append(style);
+  const env=setup();t.after(env.close);const{d,w}=env;const css=fs.readFileSync(path.join(root,'typography.css'),'utf8');const style=d.createElement('style');style.textContent=['style.css','celebrations.css','typography.css','card-opening.css'].map(file=>fs.readFileSync(path.join(root,file),'utf8')).join('\n');d.head.append(style);
   for(const selector of ['.initial-names','.intro-welcome h1','.formal-name','.formal-join','#celebrations-heading','#story-heading','.closing-section h2','#event-wedding .timeline-couple'])assert.equal(w.getComputedStyle(d.querySelector(selector)).fontFamily,'Amita, Tiro Devanagari Hindi, serif',selector);
   const name=d.querySelector('#event-groom-cocktail h3'),time=d.querySelector('#event-groom-cocktail .timeline-time');assert.equal(w.getComputedStyle(name).fontFamily,'Tiro Devanagari Hindi, Mangal, serif');assert.equal(w.getComputedStyle(time).fontFamily,'Noto Sans Devanagari, Mangal, sans-serif');assert(parseFloat(w.getComputedStyle(name).fontSize)>parseFloat(w.getComputedStyle(time).fontSize));
   for(const e of d.querySelectorAll('.timeline-venue,.timeline-actions a,.timeline-actions button,.day-heading h3'))assert.equal(w.getComputedStyle(e).fontFamily,'Noto Sans Devanagari, Mangal, sans-serif');
@@ -517,22 +518,29 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
   d.querySelector('[data-photo="0"]').click();assert.equal(d.querySelector('#photo-caption').textContent,photos[0].caption);d.querySelector('#photo-next').click();assert.equal(d.querySelector('#photo-caption').textContent,photos[1].caption);assert.equal(d.querySelector('#lightbox-image').alt,photos[1].alt);d.querySelector('#photo-next').click();assert.equal(d.querySelector('#photo-caption').textContent,photos[2].caption);assert.equal(d.querySelector('#photo-counter').textContent,'03 / 12');assert.equal(env.errors.length,0);
  });
  test('directions have a primary fill while calendars stay secondary and compact spacing preserves type roles',t=>{
-  const env=setup();t.after(env.close);const{d,w}=env,style=d.createElement('style');style.textContent=['style.css','celebrations.css','typography.css'].map(p=>fs.readFileSync(path.join(root,p),'utf8')).join('\n');d.head.append(style);
+  const env=setup();t.after(env.close);const{d,w}=env,style=d.createElement('style');style.textContent=['style.css','celebrations.css','typography.css','card-opening.css'].map(p=>fs.readFileSync(path.join(root,p),'utf8')).join('\n');d.head.append(style);
   for(const side of ['groom','bride']){w.WeddingApp.setSide(side);for(const row of d.querySelectorAll('.timeline-event')){const primary=row.querySelector('.timeline-actions>a'),secondary=row.querySelector('.timeline-actions>button');if(primary){assert.notEqual(w.getComputedStyle(primary).backgroundColor,'rgba(0, 0, 0, 0)');assert(parseFloat(w.getComputedStyle(primary).minHeight)>=44);}if(secondary){assert.equal(w.getComputedStyle(secondary).backgroundColor,'rgba(0, 0, 0, 0)');assert(parseFloat(w.getComputedStyle(secondary).minHeight)>=44);}}}
   const headingStyle=w.getComputedStyle(d.querySelector('#celebrations-heading'));assert(parseFloat(headingStyle.wordSpacing)>0&&parseFloat(headingStyle.wordSpacing)<parseFloat(headingStyle.fontSize)*.25);assert.equal(w.getComputedStyle(d.querySelector('#celebrations-heading')).letterSpacing,'normal');assert.equal(w.getComputedStyle(d.querySelector('#our-story')).paddingTop,'38px');assert.equal(w.getComputedStyle(d.querySelector('.formal-invite')).paddingTop,'46px');
  });
 
  test('the opening has no replay button and reduced motion still gives a complete usable invitation',t=>{
-  for(const reduced of [false,true]){const env=setup({reduced});t.after(env.close);assert(!env.d.querySelector('#replay-intro'));assert(!env.d.querySelector('#intro-motion-hint'));if(reduced)assert.equal(env.w.WeddingApp.getState().intro,'revealed');else{env.d.querySelector('#water-tap').click();assert.equal(env.w.WeddingApp.getState().intro,'sailing');env.d.querySelector('#skip-intro').click();assert.equal(env.w.WeddingApp.getState().intro,'revealed');}assert.equal(env.errors.length,0);}
+  for(const reduced of [false,true]){const env=setup({reduced});t.after(env.close);assert(!env.d.querySelector('#replay-intro'));assert(!env.d.querySelector('#intro-motion-hint'));if(reduced)assert.equal(env.w.WeddingApp.getState().intro,'revealed');else{env.d.querySelector('#open-card').click();assert.equal(env.w.WeddingApp.getState().intro,'opening');env.d.querySelector('#skip-intro').click();assert.equal(env.w.WeddingApp.getState().intro,'revealed');}assert.equal(env.errors.length,0);}
  });
- test('slow boat image decoding delays the animation instead of letting it finish before the picture arrives',async t=>{
-  const env=setup();t.after(env.close);const{d,w}=env;let ready;
-  d.querySelector('.boat-bob>img').decode=()=>new Promise(resolve=>{ready=resolve});
-  d.querySelector('#water-tap').click();assert.equal(w.WeddingApp.getState().intro,'loading');assert.equal(d.querySelector('#water-tap').getAttribute('aria-busy'),'true');await tick();ready();await tick();
-  assert.equal(w.WeddingApp.getState().intro,'sailing');assert(!d.querySelector('#water-tap').hasAttribute('aria-busy'));assert.equal(env.errors.length,0);
+ test('paper fold transition completes the opening and restores useful keyboard focus',t=>{
+  const env=setup();t.after(env.close);const{d,w}=env,button=d.querySelector('#open-card');
+  button.focus();button.click();assert.equal(w.WeddingApp.getState().intro,'opening');assert.equal(d.querySelector('.intro-welcome').getAttribute('aria-hidden'),'true');
+  const event=new w.Event('transitionend',{bubbles:true});event.propertyName='transform';d.querySelector('.card-fold-right').dispatchEvent(event);
+  assert.equal(w.WeddingApp.getState().intro,'revealed');assert.equal(d.activeElement,d.querySelector('.scroll-cue'));assert.equal(d.querySelector('.intro-welcome').getAttribute('aria-hidden'),'false');assert(button.hidden);assert.equal(env.errors.length,0);
  });
- test('skip and failed decoding always leave a usable invitation; late image completion cannot restart the opening',async t=>{
-  const env=setup();t.after(env.close);const{d,w}=env;let ready;
-  d.querySelector('.boat-bob>img').decode=()=>new Promise(resolve=>{ready=resolve});d.querySelector('#water-tap').click();await tick();d.querySelector('#skip-intro').click();ready();await tick();assert.equal(w.WeddingApp.getState().intro,'revealed');assert(!d.querySelector('#replay-intro'));
-  const failed=setup();t.after(failed.close);failed.d.querySelector('.boat-bob>img').decode=async()=>{throw new Error('Image unavailable')};failed.d.querySelector('#water-tap').click();await tick();assert.equal(failed.w.WeddingApp.getState().intro,'revealed');assert(!failed.d.querySelector('#water-tap').hasAttribute('aria-busy'));assert.equal(failed.errors.length,0);assert.equal(env.errors.length,0);
+ test('opening completes without transition events or image decoding, and repeated taps never restart it',async t=>{
+  const env=setup({introDuration:20});t.after(env.close);const{d,w}=env;
+  for(const img of d.querySelectorAll('.card-opening img'))img.decode=()=>{throw new Error('Image decode must not gate the card');};
+  d.querySelector('#open-card').click();w.WeddingApp.startIntro();assert.equal(w.WeddingApp.getState().intro,'opening');
+  await new Promise(resolve=>setTimeout(resolve,240));assert.equal(w.WeddingApp.getState().intro,'revealed');w.WeddingApp.startIntro();assert.equal(w.WeddingApp.getState().intro,'revealed');assert.equal(env.errors.length,0);
+ });
+ test('skip, natural scrolling and no-JavaScript markup provide independent usable fallbacks',async t=>{
+  const env=setup();t.after(env.close);const{d,w}=env;
+  d.querySelector('#open-card').click();d.querySelector('#skip-intro').click();assert.equal(w.WeddingApp.getState().intro,'revealed');assert(d.querySelector('.card-opening').classList.contains('instant'));assert.equal(d.querySelector('.scroll-cue').getAttribute('tabindex'),null);
+  const scrolled=setup();t.after(scrolled.close);Object.defineProperty(scrolled.w,'scrollY',{value:1000});Object.defineProperty(scrolled.d.querySelector('.card-opening'),'offsetHeight',{value:800});scrolled.w.dispatchEvent(new scrolled.w.Event('scroll'));await new Promise(resolve=>setTimeout(resolve,40));assert.equal(scrolled.w.WeddingApp.getState().intro,'revealed');
+  const nojs=new JSDOM(html);t.after(()=>nojs.window.close());assert.equal(nojs.window.document.querySelector('.intro-welcome').getAttribute('aria-hidden'),'false');assert(!nojs.window.document.querySelector('.scroll-cue').hasAttribute('tabindex'));assert.match(html,/<noscript>[\s\S]*card-opening \.intro-welcome[\s\S]*visibility:visible/);assert(!d.querySelector('.boat-route,.water-washes,.water-contours,.lotus-layer'));assert(!d.querySelector('link[rel=preload][href*="flower-boat"],link[rel=preload][href*="lotus-botanical"]'));assert.equal(env.errors.length,0);
  });
