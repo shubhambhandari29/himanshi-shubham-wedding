@@ -1,6 +1,9 @@
 (() => {
   'use strict';
   const config = window.WEDDING;
+  const invitationSide = config.invitationSide || null;
+  const visibleSides = invitationSide ? [invitationSide] : ['groom','bride'];
+  const coupleLabel = (config.nameOrder || ['bride','groom']).map(role=>config.couple[role]).join(' संग ');
   const locale = config.locale || 'hi-IN-u-nu-latn';
   const numberFormat = new Intl.NumberFormat(config.numberLocale || 'hi-IN-u-nu-latn',{useGrouping:false});
   const dateNumberFormat = new Intl.NumberFormat(locale,{useGrouping:false});
@@ -52,7 +55,7 @@
     });
     return ordered;
   };
-  const scheduleEvents = side => chronological(config.events.filter(event => event.side === side || event.side === 'shared'));
+  const scheduleEvents = side => chronological(config.events.filter(event => event.side === (invitationSide || side) || event.side === 'shared'));
   const animate = (element,frames,options) => { if (!motion.matches && element?.animate) element.animate(frames,options); };
   let toastTimer;
   function toast(message) {
@@ -84,7 +87,7 @@
     const focusWasOpening = introFocusRequested || document.activeElement === tapButton || document.activeElement === skipButton;
     introFocusRequested=false;
     tapButton.hidden = true; skipButton.hidden = true;tapButton.removeAttribute('aria-busy');
-    $('.intro-status').textContent = 'हिमांशी संग शुभम के शुभ विवाह में आपका स्वागत है। निमंत्रण देखने के लिए नीचे जाएँ।';
+    $('.intro-status').textContent = `${coupleLabel} के शुभ विवाह में आपका स्वागत है। निमंत्रण देखने के लिए नीचे जाएँ।`;
     if (focusWasOpening) $('.scroll-cue').focus({preventScroll:true});
   }
   function beginSailing(event,attempt){
@@ -257,9 +260,8 @@
   const ownedEvents = side => chronological(config.events.filter(event => event.side===side));
   const homeSummary = (side,venue) => [...new Set(ownedEvents(side).filter(event=>event.venue===venue).map(event=>event.title))].join(' · ');
   const venueCards = [
-    {side:'bride',title:'हिमांशी के घर के समारोह',subtitle:homeSummary('bride',config.homeVenue),venue:config.homeVenue},
-    {side:'groom',title:'शुभम के घर के समारोह',subtitle:homeSummary('groom',config.groomHomeVenue),venue:config.groomHomeVenue},
-    ...config.events.filter(event=>event.side!=='shared'&&event.venue&&!event.venue.isHome).map(event=>({side:event.side,title:`${config.families[event.side].name} की ${event.title}`,subtitle:`${dateLabel(event)} · ${timeLabel(event)}`,venue:event.venue}))
+    ...visibleSides.map(side=>({side,title:invitationSide?'घर के समारोह':`${config.families[side].name} के घर के समारोह`,subtitle:homeSummary(side,side==='groom'?config.groomHomeVenue:config.homeVenue),venue:side==='groom'?config.groomHomeVenue:config.homeVenue})),
+    ...config.events.filter(event=>visibleSides.includes(event.side)&&event.venue&&!event.venue.isHome).map(event=>({side:event.side,title:invitationSide?event.title:`${config.families[event.side].name} की ${event.title}`,subtitle:`${dateLabel(event)} · ${timeLabel(event)}`,venue:event.venue}))
   ];
   $('#additional-venues').innerHTML=venueCards.filter(card=>card.venue).map(card=>`<article class="additional-venue" data-owner="${card.side}"><p class="overline">${escapeHTML(card.title)}</p><h4>${escapeHTML(card.venue.name)}</h4><p>${escapeHTML([card.venue.address,card.venue.city].filter(Boolean).join(', '))}</p><p class="venue-functions">${escapeHTML(card.subtitle)}</p>${mapURL({venue:card.venue})?`<a class="text-button" href="${escapeHTML(mapURL({venue:card.venue}))}" target="_blank" rel="noopener noreferrer">रास्ता देखें ${icon('map')}</a>`:''}</article>`).join('');
   function eventIllustration(event, miniature=false) {
@@ -285,11 +287,11 @@
   function eventCard(event,index=0) {
     const shared=event.side==='shared',treatment=eventTreatments[event.type] || 'devotional';
     const familyLabel=shared?'दोनों परिवारों का साझा समारोह':config.families[event.side].label;
-    const title=shared?'<span class="timeline-couple">हिमांशी संग शुभम</span><span class="sr-only"> — </span>शुभ विवाह':escapeHTML(event.title);
+    const title=shared?`<span class="timeline-couple">${escapeHTML(coupleLabel)}</span><span class="sr-only"> — </span>शुभ विवाह`:escapeHTML(event.title);
     const date=event.date?dateLabel(event):event.dateLabel || 'तिथि शीघ्र बताई जाएगी';
     const dateMarkup=event.date?`<time datetime="${event.date}">${escapeHTML(date)}</time>`:escapeHTML(date);
     const description=event.timelineDescription && ![event.title,event.timeLabel].filter(Boolean).some(text=>text.replace(/[।.!\s]+$/u,'')===event.timelineDescription.replace(/[।.!\s]+$/u,'')) ? event.timelineDescription : null;
-    return `<article role="listitem" class="timeline-event event-card event-type-${escapeHTML(event.type)} treatment-${treatment}" id="event-${escapeHTML(event.id)}" data-position="${shared?'center':index%2===0?'art-left':'art-right'}" data-family="${escapeHTML(event.side)}" data-treatment="${treatment}" aria-labelledby="title-${escapeHTML(event.id)}"><figure class="timeline-scene">${eventIllustration(event)}<span class="scene-atmosphere" aria-hidden="true"><i></i><i></i><i></i></span></figure><div class="timeline-details"><p class="family-badge">${escapeHTML(familyLabel)}</p><p class="timeline-date ${event.date&&!shared?'sr-only':''}">${dateMarkup}</p><p class="timeline-time ${event.time||event.timeLabel?'':'is-pending'}" aria-label="${escapeHTML(timeLabel(event))}">${escapeHTML(timeLabel(event))}</p><h3 id="title-${escapeHTML(event.id)}" aria-level="4">${title}</h3>${description?`<p class="timeline-description">${escapeHTML(description)}</p>`:''}<p class="timeline-venue">${escapeHTML(shortVenueLabel(event))}</p>${event.ceremonyLabel?`<p class="timeline-time-note">${escapeHTML(event.ceremonyLabel)}</p>`:''}${shared&&!event.time?'<p class="timeline-time-note">विवाह की रात्रि · सही समय शीघ्र बताया जाएगा</p>':''}<div class="timeline-actions">${mapURL(event)?`<a href="${escapeHTML(mapURL(event))}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHTML(event.title)}: ${escapeHTML(shortVenueLabel(event))} का रास्ता देखें">${icon('map')} रास्ता देखें</a>`:''}${event.date&&event.time?`<button type="button" data-calendar="${escapeHTML(event.id)}" aria-label="${escapeHTML(event.title)} कैलेंडर में जोड़ें">${icon('calendar')} कैलेंडर में जोड़ें</button>`:''}</div>${event.dressCode?`<p class="event-dress">परिधान: ${escapeHTML(event.dressCode)}</p>`:''}</div></article>`;
+    return `<article role="listitem" class="timeline-event event-card event-type-${escapeHTML(event.type)} treatment-${treatment}" id="event-${escapeHTML(event.id)}" data-position="${shared?'center':index%2===0?'art-left':'art-right'}" data-family="${escapeHTML(event.side)}" data-treatment="${treatment}" aria-labelledby="title-${escapeHTML(event.id)}"><figure class="timeline-scene">${eventIllustration(event)}<span class="scene-atmosphere" aria-hidden="true"><i></i><i></i><i></i></span></figure><div class="timeline-details">${invitationSide?'':`<p class="family-badge">${escapeHTML(familyLabel)}</p>`}<p class="timeline-date ${event.date&&!shared?'sr-only':''}">${dateMarkup}</p><p class="timeline-time ${event.time||event.timeLabel?'':'is-pending'}" aria-label="${escapeHTML(timeLabel(event))}">${escapeHTML(timeLabel(event))}</p><h3 id="title-${escapeHTML(event.id)}" aria-level="4">${title}</h3>${description?`<p class="timeline-description">${escapeHTML(description)}</p>`:''}<p class="timeline-venue">${escapeHTML(shortVenueLabel(event))}</p>${event.ceremonyLabel?`<p class="timeline-time-note">${escapeHTML(event.ceremonyLabel)}</p>`:''}${shared&&!event.time?'<p class="timeline-time-note">विवाह की रात्रि · सही समय शीघ्र बताया जाएगा</p>':''}<div class="timeline-actions">${mapURL(event)?`<a href="${escapeHTML(mapURL(event))}" target="_blank" rel="noopener noreferrer" aria-label="${escapeHTML(event.title)}: ${escapeHTML(shortVenueLabel(event))} का रास्ता देखें">${icon('map')} रास्ता देखें</a>`:''}${event.date&&event.time?`<button type="button" data-calendar="${escapeHTML(event.id)}" aria-label="${escapeHTML(event.title)} कैलेंडर में जोड़ें">${icon('calendar')} कैलेंडर में जोड़ें</button>`:''}</div>${event.dressCode?`<p class="event-dress">परिधान: ${escapeHTML(event.dressCode)}</p>`:''}</div></article>`;
   }
   let timelineObserver;
   function updateTimelineProgress() {
@@ -340,7 +342,7 @@
   $('#story-copy').innerHTML = config.story.paragraphs.map(paragraph => `<p>${escapeHTML(paragraph)}</p>`).join('');
   $('#story-heading').textContent = config.story.heading;
   function renderContacts(){
-    const families=['groom','bride'].map(side=>({side,family:config.families[side],numbers:[...new Set(config.families[side].contacts || [])].filter(phone=>typeof phone==='string'&&/^\+[1-9]\d{7,14}$/.test(phone))})).filter(entry=>entry.numbers.length);
+    const families=visibleSides.map(side=>({side,family:config.families[side],numbers:[...new Set(config.families[side].contacts || [])].filter(phone=>typeof phone==='string'&&/^\+[1-9]\d{7,14}$/.test(phone))})).filter(entry=>entry.numbers.length);
     $('#contacts').hidden=families.length===0;
     $$('[data-contact-nav]').forEach(link=>link.hidden=families.length===0);
     $('#contact-cards').innerHTML=families.map(({side,family,numbers})=>`<article class="contact-card" data-family="${side}" aria-labelledby="contact-${side}-heading"><h3 id="contact-${side}-heading">${escapeHTML(family.name)} का परिवार</h3>${numbers.map(phone=>{
@@ -360,7 +362,7 @@
       const nextDate = new Date(`${event.date}T00:00:00Z`); nextDate.setUTCDate(nextDate.getUTCDate()+1);
       dates = `DTSTART;VALUE=DATE:${event.date.replace(/-/g,'')}\r\nDTEND;VALUE=DATE:${nextDate.toISOString().slice(0,10).replace(/-/g,'')}`;
     }
-    return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Himanshi and Shubham//Wedding Invitation//HI','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:${event.id}-2027@himanshi-shubham.example`,`DTSTAMP:${isoStamp(new Date())}`,dates,`SUMMARY:${escapeICS(event.title)}`,`LOCATION:${escapeICS(venueLabel(event))}`,`DESCRIPTION:${escapeICS(`${event.description} ${event.time?'':timeLabel(event)+'। इस प्रविष्टि में विवाह तिथि सहेजी गई है; आयोजन का सही समय अभी तय नहीं है।'}`)}`,'END:VEVENT','END:VCALENDAR',''].join('\r\n');
+    return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Shubham and Himanshi//Wedding Invitation//HI','CALSCALE:GREGORIAN','BEGIN:VEVENT',`UID:${event.id}-2027@himanshi-shubham.example`,`DTSTAMP:${isoStamp(new Date())}`,dates,`SUMMARY:${escapeICS(event.title)}`,`LOCATION:${escapeICS(venueLabel(event))}`,`DESCRIPTION:${escapeICS(`${event.description} ${event.time?'':timeLabel(event)+'। इस प्रविष्टि में विवाह तिथि सहेजी गई है; आयोजन का सही समय अभी तय नहीं है।'}`)}`,'END:VEVENT','END:VCALENDAR',''].join('\r\n');
   }
   document.addEventListener('click',event => {
     const button = event.target.closest('[data-calendar]'); if (!button) return;
@@ -414,20 +416,21 @@
     if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))showPhoto(photoIndex+(dx<0?1:-1));touchStart=null;
   },{passive:true});
 
-  // Family selection updates the timeline and preserves shareable links.
+  // Individual cards stay on their configured family, including old shared links.
   let activeSide='groom';
   function setSide(requested,{updateUrl=true}={}) {
-    const side=requested==='bride'?'bride':'groom';
+    const side=invitationSide || (requested==='bride'?'bride':'groom');
     activeSide=side;
     $$('[data-side]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.side===side)));
     renderCelebrations(side);
     animate($('#celebration-timeline'),[{opacity:.45},{opacity:1}],{duration:450,easing:'ease-out'});
-    if(updateUrl){
+    if(updateUrl&&!invitationSide){
       const url=new URL(window.location.href);url.searchParams.set('side',side);
       if(url.href!==window.location.href)history.pushState({side},'',url);
     }
   }
   $$('[data-side]').forEach(button=>button.addEventListener('click',()=>setSide(button.dataset.side)));
+  if(invitationSide){const url=new URL(window.location.href);if(url.searchParams.has('side')){url.searchParams.delete('side');history.replaceState(null,'',url);}}
   setSide(new URL(window.location.href).searchParams.get('side'),{updateUrl:false});
   window.addEventListener('popstate',()=>setSide(new URL(window.location.href).searchParams.get('side'),{updateUrl:false}));
 

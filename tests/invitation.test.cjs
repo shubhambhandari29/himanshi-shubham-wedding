@@ -91,15 +91,21 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
   assert.deepEqual([...env.w.WeddingApp.getState().scratched],[true,true,true]);assert(!env.d.querySelector('#date-details').hidden);
  });
  test('no canvas support uses the visible accessible date fallback',t=>{const env=setup({canvas:false});t.after(env.close);assert(!env.d.querySelector('#date-details').hidden);assert.deepEqual([...env.w.WeddingApp.getState().scratched],[true,true,true]);assert.equal(env.errors.length,0)});
- test('family direct links, switching, history, focus, and shared wedding remain consistent',t=>{
+ test('old family URLs and API requests cannot switch away from Shubham, while other URL state is preserved',t=>{
   for(const side of ['groom','bride','invalid']){
-    const env=setup({url:'http://localhost:5173/?utm_source=family&side='+side});t.after(env.close);
-    const expected=side==='bride'?'bride':'groom';assert.equal(env.w.WeddingApp.getState().side,expected);assert.equal(env.d.querySelectorAll('#celebration-timeline .timeline-event').length,expected==='groom'?10:6);assert.equal(env.d.querySelectorAll('#event-wedding').length,1);assert.match(env.d.querySelector('#event-wedding').textContent,/शिवप्रिया फार्म्स/);
-    const button=env.d.querySelector('[data-side="bride"]');button.focus();button.click();assert.equal(env.d.activeElement,button);assert.equal(new URL(env.w.location.href).searchParams.get('utm_source'),'family');assert.equal(env.w.WeddingApp.getState().side,'bride');
-    env.dom.reconfigure({url:'http://localhost:5173/?side=groom'});env.w.dispatchEvent(new env.w.PopStateEvent('popstate'));assert.equal(env.w.WeddingApp.getState().side,'groom');assert.equal(env.errors.length,0);
+    const env=setup({url:'http://localhost:5173/?utm_source=family&side='+side+'#celebrations'});t.after(env.close);const{d,w}=env;
+    assert.equal(w.WeddingApp.getState().side,'groom');assert.equal(d.querySelectorAll('.timeline-event').length,10);assert(!d.querySelector('[data-side],.side-selector'));
+    assert.equal(new URL(w.location.href).searchParams.get('utm_source'),'family');assert(!new URL(w.location.href).searchParams.has('side'));assert.equal(w.location.hash,'#celebrations');
+    w.WeddingApp.setSide('bride');assert.equal(w.WeddingApp.getState().side,'groom');assert.equal(d.querySelectorAll('#event-wedding').length,1);assert(!d.querySelector('[id^="event-bride-"]'));
+    env.dom.reconfigure({url:'http://localhost:5173/?side=bride'});w.dispatchEvent(new w.PopStateEvent('popstate'));assert.equal(w.WeddingApp.getState().side,'groom');assert.equal(env.errors.length,0);
   }
  });
- test('confirmed bride functions replace earlier unassigned placeholders without assuming groom details',t=>{const env=setup({url:'http://localhost:5173/?side=bride'});t.after(env.close);const{d,w}=env;assert(d.querySelector('.pending-events').hidden);assert.match(d.querySelector('#event-bride-mehendi').textContent,/9 फ़र/);assert.match(d.querySelector('#event-bride-mehendi').textContent,/साथी वेडिंग पॉइंट/);assert.match(d.querySelector('#event-bride-haldi').textContent,/प्रातः 11:00 बजे/);assert.equal(d.querySelectorAll('#celebration-timeline [data-calendar]').length,5);assert.equal(d.querySelectorAll('#celebration-timeline .timeline-event a').length,6);assert.match(w.WeddingApp.calendarText(w.WEDDING.events.find(e=>e.id==='groom-haldi')),/DTSTART:20270210T033000Z/);assert.match(d.querySelector('#formal-groom-parents').textContent,/मंजुश्री भंडारी/)});
+
+ test('the invitation is hosted by Bhandari family without a family-choice prompt',t=>{
+  const env=setup();t.after(env.close);const{d}=env;
+  assert.match(d.querySelector('.closing-section').textContent,/भंडारी परिवार की ओर से सप्रेम/);assert(!d.body.textContent.includes('परिवार चुनकर'));assert(!d.body.textContent.includes('शुभम के समारोह'));assert(!d.body.textContent.includes('हिमांशी के समारोह'));assert.equal(env.errors.length,0);
+ });
+
  test('calendar is date-only when wedding time is unconfirmed and exports the actual venue',t=>{const env=setup({weddingTime:null});t.after(env.close);const event=env.w.WEDDING.events.find(e=>e.id==='wedding'),ics=env.w.WeddingApp.calendarText(event);assert.match(ics,/DTSTART;VALUE=DATE:20270210\r\nDTEND;VALUE=DATE:20270211/);assert.match(ics,/LOCATION:शिवप्रिया फार्म्स\\, गुलरघाटी रोड/);assert.match(ics,/आयोजन का सही समय अभी तय नहीं है/);env.d.querySelector('[data-calendar="wedding"]').click();assert.equal(env.downloads.length,1);assert.match(env.d.querySelector('[data-map="wedding"]').href,/Shivpriya%20Farms/)});
  test('countdown uses IST wedding date, has a date-only label and a post-date message',t=>{const env=setup({weddingTime:null});t.after(env.close);env.w.WeddingApp.updateCountdown(new Date('2027-02-09T18:29:00Z'));assert.equal(env.d.querySelector('#minutes').textContent,'01');assert.match(env.d.querySelector('#countdown-note').textContent,/विवाह तिथि के आरंभ तक/);env.w.WeddingApp.updateCountdown(new Date('2027-02-10T00:00:00Z'));assert.equal(env.d.querySelector('#days').textContent,'00');assert.match(env.d.querySelector('#countdown-note').textContent,/शुभारंभ हो चुका है/)});
  test('gallery touch-friendly scrolling, lightbox navigation, close and restored focus',t=>{const env=setup();t.after(env.close);const{d,w}=env;assert.equal(d.querySelectorAll('.photo-memory').length,w.WEDDING.photos.length);d.querySelector('#gallery-next').click();assert(d.querySelector('#photo-track').scrollLeft>0);const opener=d.querySelector('[data-photo="0"]');opener.focus();opener.click();assert(d.querySelector('#photo-dialog').open);const initial=d.querySelector('#lightbox-image').src;d.querySelector('#photo-next').click();assert.notEqual(d.querySelector('#lightbox-image').src,initial);d.querySelector('#photo-dialog').dispatchEvent(new w.KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true}));assert.equal(d.querySelector('#lightbox-image').src,initial);d.querySelector('#photo-prev').click();assert.equal(d.querySelector('#photo-counter').textContent,`${w.WEDDING.photos.length} / ${w.WEDDING.photos.length}`);d.querySelector('#photo-close').click();assert(!d.querySelector('#photo-dialog').open);assert.equal(d.activeElement,opener);assert(!d.documentElement.classList.contains('album-open'))});
@@ -136,7 +142,7 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
   const env=setup();t.after(env.close);const{d,w}=env;
   for(const side of ['groom','bride']){
     w.WeddingApp.setSide(side);const rows=[...d.querySelectorAll('.timeline-event')];
-    assert.equal(rows.length,side==='groom'?10:6);assert(d.querySelectorAll('.celebration-day').length>=3);
+    assert.equal(rows.length,10);assert(d.querySelectorAll('.celebration-day').length>=3);
     assert.equal(d.querySelectorAll('.timeline-track').length,0);assert.equal(d.querySelectorAll('.day-heading .day-ornament svg').length,d.querySelectorAll('.celebration-day').length);assert.equal(d.querySelectorAll('.timeline-scene img').length,rows.length);assert.equal(d.querySelectorAll('#event-wedding').length,1);
     assert(rows.every(row=>row.querySelector('.timeline-date')&&row.querySelector('.timeline-time')&&row.querySelector('.timeline-venue')));
     for(const row of rows){const event=w.WEDDING.events.find(e=>'event-'+e.id===row.id);assert.equal(Boolean(row.querySelector('[data-calendar]')),Boolean(event.date&&event.time));}
@@ -162,7 +168,7 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
 
  test('Hindi invitation text stays Hindi except for the requested English monograms',t=>{
   const env=setup();t.after(env.close);const{d,w}=env;
-  assert.equal(d.documentElement.lang,'hi');assert.match(d.title,/हिमांशी संग शुभम/);
+  assert.equal(d.documentElement.lang,'hi');assert.match(d.title,/शुभम संग हिमांशी/);
   function checkCopy(){
     const walker=d.createTreeWalker(d.body,w.NodeFilter.SHOW_TEXT);let node;
     while((node=walker.nextNode())){
@@ -186,46 +192,38 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
   d.querySelector('[data-photo="0"]').click();assert.equal(d.querySelector('#photo-counter').textContent,'01 / 12');
   assert(!/[०-९]/.test(d.querySelector('#event-wedding .timeline-date').textContent));assert.match(d.querySelector('#event-wedding .timeline-date').textContent,/10.*2027/);
  });
- test('translation preserves the latest confirmed event facts and machine-readable calendar dates',t=>{
-  const env=setup();t.after(env.close);const{w}=env,events=w.WEDDING.events;
-  const wedding=events.find(e=>e.id==='wedding');assert.equal(wedding.date,'2027-02-10');assert.equal(wedding.time,'20:00');assert.equal(wedding.venue.mapsQuery,'Shivpriya Farms, Gularghati Road, Manav Vihar, Balawala, Dehradun');assert.equal(wedding.venue.name,'शिवप्रिया फार्म्स');
-  assert.equal(events.find(e=>e.id==='bride-keertan').date,'2027-02-08');assert.equal(events.find(e=>e.id==='bride-mehendi').venue.mapsUrl,'https://share.google/F47hnI9tc7TaGotYH');assert.equal(events.find(e=>e.id==='bride-haldi').time,'11:00');
-  for(const event of events.filter(e=>e.side==='groom')){assert(event.date);assert.equal(event.venue,w.WEDDING.groomHomeVenue)}
-  const ics=w.WeddingApp.calendarText(wedding);assert.match(ics,/SUMMARY:हिमांशी संग शुभम — शुभ विवाह/);assert.match(ics,/DTSTART:20270210T143000Z/);assert.match(ics,/LOCATION:शिवप्रिया फार्म्स\\, गुलरघाटी रोड/);
+ test('Shubham-first shared wedding preserves arrival, venue and machine-readable calendar facts',t=>{
+  const env=setup();t.after(env.close);const{w}=env,event=w.WEDDING.events.find(e=>e.id==='wedding');
+  assert.equal(event.date,'2027-02-10');assert.equal(event.time,'20:00');assert.equal(event.title,'शुभम संग हिमांशी — शुभ विवाह');assert.equal(event.venue.name,'शिवप्रिया फार्म्स');
+  assert.equal(w.WEDDING.invitationSide,'groom');assert.deepEqual([...w.WEDDING.nameOrder],['groom','bride']);
+  const ics=w.WeddingApp.calendarText(event);assert.match(ics,/SUMMARY:शुभम संग हिमांशी — शुभ विवाह/);assert.match(ics,/DTSTART:20270210T143000Z/);assert.match(ics,/LOCATION:शिवप्रिया फार्म्स/);
  });
 
- test('Himanshi’s confirmed schedule follows the supplied sequence, with one combined mehendi-cocktail',t=>{
-  const env=setup({url:'http://localhost:5173/?side=bride'});t.after(env.close);const{d,w}=env;
-  const expected=['bride-satsang','bride-keertan','bride-mehendi','bride-haldi','wedding','bride-vidaai'];
-  assert.deepEqual([...w.WeddingApp.scheduleEvents('bride')].map(event=>event.id),expected);
-  assert.deepEqual([...d.querySelectorAll('.timeline-event')].map(row=>row.id),expected.map(id=>'event-'+id));
-  assert(!d.querySelector('#rsvp-events'));
+ test('individual data contains no bride-side events, home venue or contact numbers',t=>{
+  const env=setup();t.after(env.close);const config=env.w.WEDDING;
+  assert(config.events.every(e=>['groom','shared'].includes(e.side)));assert.equal(config.homeVenue,undefined);assert.equal(config.families.bride.contacts,undefined);
+  assert.equal(config.families.bride.name,'हिमांशी');assert.equal(config.families.bride.members.length,2);assert.equal(env.errors.length,0);
+ });
 
-  assert.match(d.querySelector('#event-bride-mehendi h3').textContent,/मेहंदी एवं कॉकटेल/);assert(d.querySelector('.pending-events').hidden);
-  w.WeddingApp.setSide('groom');assert.deepEqual([...d.querySelectorAll('.timeline-event')].map(row=>row.id),['event-groom-guest-welcome','event-groom-sangeet','event-groom-guest-arrival','event-groom-cocktail','event-groom-feast','event-groom-haldi','event-groom-snan','event-groom-baraat','event-wedding','event-groom-welcome']);
+ test('all displayed fixed-time functions expose matching calendar downloads',t=>{
+  const env=setup();t.after(env.close);const{d,w}=env;
+  for(const event of w.WEDDING.events){const row=d.querySelector('#event-'+event.id);assert(row);assert.equal(Boolean(row.querySelector('[data-calendar]')),Boolean(event.date&&event.time));}
+  assert.equal(d.querySelectorAll('#celebration-timeline [data-calendar]').length,8);assert.equal(env.errors.length,0);
  });
- test('all confirmed bride times produce the correct IST-to-UTC calendar starts',t=>{
-  const env=setup();t.after(env.close);const{w}=env;
-  const expected={'bride-satsang':'20270208T053000Z','bride-keertan':'20270208T083000Z','bride-mehendi':'20270209T143000Z','bride-haldi':'20270210T053000Z','wedding':'20270210T143000Z'};
-  for(const[id,utc]of Object.entries(expected)){const event=w.WEDDING.events.find(e=>e.id===id);assert(w.WeddingApp.calendarText(event).includes('DTSTART:'+utc),id);}
-  assert.equal(w.WEDDING.events.find(e=>e.id==='bride-haldi').time,'11:00');
+
+ test('only Bhandari Niwas and the shared wedding venue are presented with correct maps',t=>{
+  const env=setup();t.after(env.close);const{d,w}=env;
+  assert.equal(d.querySelectorAll('.additional-venue').length,1);assert.match(d.querySelector('#additional-venues').textContent,/भंडारी निवास/);assert.match(d.querySelector('#additional-venues').textContent,/सिद्धपुरम, गली नंबर 3, हर्रावाला/);
+  assert.equal(d.querySelector('.additional-venue a').href,w.WEDDING.groomHomeVenue.mapsUrl);assert.equal(new URL(d.querySelector('#event-wedding a').href).searchParams.get('query'),w.WEDDING.events.find(e=>e.id==='wedding').venue.mapsQuery);
+  assert(!/हिमांशी का निवास|साथी वेडिंग|इंद्रप्रस्थ|जोगीवाला/.test(d.body.textContent));assert.equal(env.errors.length,0);
  });
- test('the full home address and both wedding-point map links are shown without stale locations',t=>{
-  const env=setup({url:'http://localhost:5173/?side=bride'});t.after(env.close);const{d}=env;
-  for(const id of ['bride-satsang','bride-keertan','bride-haldi']){
-    assert.equal(d.querySelector('#event-'+id+' .timeline-venue').textContent,'हिमांशी का निवास, जोगीवाला');
-    const query=new URL(d.querySelector('#event-'+id+' a').href).searchParams.get('query');assert.equal(query,'Lane No 11, Indraprastha Colony, near 6 Number Puliya, Jogiwala, Dehradun');
-  }
-  assert.equal(d.querySelector('#event-bride-mehendi a').href,'https://share.google/F47hnI9tc7TaGotYH');
-  assert.equal(new URL(d.querySelector('#event-wedding a').href).searchParams.get('query'),'Shivpriya Farms, Gularghati Road, Manav Vihar, Balawala, Dehradun');
-  assert.match(d.querySelector('#additional-venues').textContent,/गली नंबर 11/);assert.match(d.querySelector('#additional-venues').textContent,/साथी वेडिंग पॉइंट/);
+
+ test('the individual programme ends with the confirmed groom-home griha pravesh and no bride farewell',t=>{
+  const env=setup();t.after(env.close);const{d,w}=env,events=w.WeddingApp.scheduleEvents('groom');
+  assert.equal(events.at(-1).id,'groom-welcome');assert.equal(events.at(-1).date,'2027-02-11');assert.equal(events.at(-1).time,'08:00');assert.equal(events.at(-1).venue,w.WEDDING.groomHomeVenue);
+  assert.equal(d.querySelectorAll('[id^="event-bride-"]').length,0);assert(!d.querySelector('#celebration-timeline').textContent.includes('तारों की छाँव में'));assert.equal(env.errors.length,0);
  });
- test('vidaai stays after the wedding with its poetic timing and no invented date or calendar file',t=>{
-  const env=setup({url:'http://localhost:5173/?side=bride'});t.after(env.close);const{d,w}=env,vidaai=w.WEDDING.events.find(event=>event.id==='bride-vidaai');
-  assert.equal(vidaai.date,null);assert.equal(vidaai.time,null);assert.equal(vidaai.after,'wedding');
-  assert.equal(d.querySelector('#event-bride-vidaai .timeline-date').textContent,'विवाह के बाद');assert.equal(d.querySelector('#event-bride-vidaai .timeline-time').textContent,'तारों की छाँव में');
-  assert.equal(d.querySelector('#event-bride-vidaai .timeline-time').getAttribute('aria-label'),'तारों की छाँव में');assert(!d.querySelector('#event-bride-vidaai [data-calendar]'));assert.equal(w.WeddingApp.calendarText(vidaai),null);assert.equal(vidaai.venue,w.WEDDING.homeVenue);assert.equal(d.querySelector('#event-bride-vidaai .timeline-venue').textContent,'हिमांशी का निवास, जोगीवाला');assert.equal(new URL(d.querySelector('#event-bride-vidaai .timeline-actions a').href).searchParams.get('query'),w.WEDDING.homeVenue.mapsQuery);
- });
+
  test('the supplied Sajna MP3 is connected, loops and retains manual controls',async t=>{
   const env=setup({music:'actual'});t.after(env.close);await tick();const{d,w}=env,config=w.WEDDING.music;
   assert.equal(config.title,'सजना');assert.equal(config.source,'user-provided');assert.equal(config.licence,null,'Do not invent a licence statement');
@@ -258,10 +256,20 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
  });
  test('verified parents remain directly below the correct bride and groom',t=>{
   const env=setup();t.after(env.close);const{d,w}=env;
-  const bride=d.querySelector('.formal-person[data-person=bride]'),groom=d.querySelector('.formal-person[data-person=groom]');
+  const bride=d.querySelector('.formal-person[data-person=bride]'),groom=d.querySelector('.formal-person[data-person=groom]');assert.equal(d.querySelector('.formal-person'),groom);
   assert.equal(bride.querySelector('.formal-name').textContent,'हिमांशी');assert.equal(bride.querySelector('.formal-relation').textContent,'सुपुत्री');assert.match(bride.querySelector('.formal-parents').textContent,/श्रीमती वीना राणा/);assert.match(bride.querySelector('.formal-parents').textContent,/श्री राजेंद्र सिंह राणा/);
   assert.equal(groom.querySelector('.formal-name').textContent,'शुभम');assert.equal(groom.querySelector('.formal-relation').textContent,'सुपुत्र');assert.match(groom.querySelector('.formal-parents').textContent,/श्रीमती मंजुश्री भंडारी/);assert.match(groom.querySelector('.formal-parents').textContent,/श्री रविंद्र सिंह भंडारी/);
   for(const family of Object.values(w.WEDDING.families))for(const parent of family.members)assert(d.querySelector('.formal-invite').textContent.includes(parent.name));
+ });
+ test('Shubham is first in every invitation name heading, accessible welcome and calendar export',t=>{
+  const env=setup();t.after(env.close);const{d,w}=env;
+  for(const selector of ['.initial-names','.intro-welcome h1','#formal-heading','#event-wedding .timeline-couple','.closing-section h2']){
+    const text=d.querySelector(selector).textContent;assert(text.indexOf('शुभम')>=0);assert(text.indexOf('शुभम')<text.indexOf('हिमांशी'),selector);
+  }
+  assert(d.title.startsWith('शुभम संग हिमांशी'));assert(d.querySelector('meta[name=description]').content.startsWith('शुभम संग हिमांशी'));
+  assert(d.querySelector('#water-tap').getAttribute('aria-label').startsWith('शुभम संग हिमांशी'));
+  w.WeddingApp.finishIntro({instant:true});assert(d.querySelector('.intro-status').textContent.startsWith('शुभम संग हिमांशी'));
+  assert.match(w.WeddingApp.calendarText(w.WEDDING.events.find(e=>e.id==='wedding')),/SUMMARY:शुभम संग हिमांशी — शुभ विवाह/);assert.equal(env.errors.length,0);
  });
  test('date and time copy uses 0–9 digits, omits timezone labels, and retains correct UTC calendar times',t=>{
   const env=setup({url:'http://localhost:5173/?side=bride'});t.after(env.close);const{d,w}=env;
@@ -270,19 +278,16 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
   assert(!/भारतीय समय|\bIST\b/.test(d.body.textContent));assert.equal(d.querySelector('.date-time').textContent,'आगमन: रात्रि 8:00 बजे · विवाह संस्कार: शुभलग्नानुसार');
   const wedding=w.WEDDING.events.find(e=>e.id==='wedding');assert(w.WeddingApp.calendarText(wedding).includes('DTSTART:20270210T143000Z'));
  });
- test('Satsang and Vidaai use their own new miniature image files',t=>{
-  const env=setup({url:'http://localhost:5173/?side=bride'});t.after(env.close);const{d,w}=env,art=w.WEDDING.eventArtwork;
-  assert.equal(art.satsang.src,'assets/events/chapters/satsang.webp');assert.equal(art.vidaai.src,'assets/events/chapters/vidaai.webp');
-  assert.notEqual(art.satsang.src,art.keertan.src);assert.notEqual(art.vidaai.src,art.wedding.src);
-  assert.equal(d.querySelector('#event-bride-satsang .timeline-scene img').getAttribute('src'),art.satsang.src);assert.equal(d.querySelector('#event-bride-vidaai .timeline-scene img').getAttribute('src'),art.vidaai.src);
-  assert(!fs.readFileSync(path.join(root,art.satsang.src)).equals(fs.readFileSync(path.join(root,art.keertan.src))));assert(!fs.readFileSync(path.join(root,art.vidaai.src)).equals(fs.readFileSync(path.join(root,art.wedding.src))));
+ test('all current groom function images resolve to the configured artwork',t=>{
+  const env=setup();t.after(env.close);const{d,w}=env;
+  for(const event of w.WEDDING.events){const img=d.querySelector('#event-'+event.id+' img'),art=w.WEDDING.eventArtwork[event.type];assert.equal(img.getAttribute('src'),art.src);assert.equal(img.alt,art.alt);assert(fs.existsSync(path.join(root,art.src)));}
  });
 
  test('invitation omits RSVP and travel advice and uses concise family event names',t=>{
   const env=setup({url:'http://localhost:5173/?side=bride'});t.after(env.close);const{d}=env;
   assert(!d.querySelector('form,#rsvp,[href="#rsvp"],.travel-grid'));
   assert(!d.body.textContent.includes('कैसे पहुँचें'));
-  assert.deepEqual([...d.querySelectorAll('.timeline-event:not(#event-wedding) h3')].map(e=>e.textContent),['सत्संग','कीर्तन','मेहंदी एवं कॉकटेल','हल्दी','विदाई']);
+  assert.deepEqual([...d.querySelectorAll('.timeline-event:not(#event-wedding) h3')].map(e=>e.textContent),['अतिथि सत्कार','महिला संगीत','अतिथि स्वागत','मेहंदी','प्रीतिभोज','गणेश पूजन / हल्दी हाथ','मंगल स्नान','बारात प्रस्थान','वर-वधू गृह प्रवेश']);
   assert(!d.querySelector('#story-copy').textContent.includes('जीवन के नए अध्याय'));
   assert.equal(d.querySelector('#story-copy').textContent,'कुछ पुराने पल, कुछ नई यादें—और अब एक नया सफ़र।');
   assert.equal(env.errors.length,0);
@@ -291,7 +296,7 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
  test('music autoplays when permitted and first invitation tap retries blocked autoplay',async t=>{
   const allowed=setup({music:true,autoplayAllowed:true});t.after(allowed.close);await tick();assert.equal(allowed.audioPlays(),1);assert.equal(allowed.d.querySelector('#music-toggle').getAttribute('aria-pressed'),'true');
   const blocked=setup({music:true});t.after(blocked.close);await tick();assert.equal(blocked.audioPlays(),0);blocked.d.querySelector('#water-tap').click();await tick();assert.equal(blocked.audioPlays(),1);
-  blocked.d.querySelector('#music-toggle').click();await tick();assert(blocked.d.querySelector('audio').paused);blocked.d.querySelector('[data-side="bride"]').click();await tick();assert(blocked.d.querySelector('audio').paused);assert.equal(blocked.audioPlays(),1);
+  blocked.d.querySelector('#music-toggle').click();await tick();assert(blocked.d.querySelector('audio').paused);blocked.w.WeddingApp.setSide('bride');await tick();assert(blocked.d.querySelector('audio').paused);assert.equal(blocked.audioPlays(),1);
  });
 
  test('printed groom programme has ten entries, exact fixed times and flexible welcomes without fabricated clock times',t=>{
@@ -309,7 +314,7 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
   assert.equal(d.querySelector('#event-groom-cocktail h3').textContent,'मेहंदी');assert.equal(d.querySelector('#event-groom-haldi h3').textContent,'गणेश पूजन / हल्दी हाथ');assert(!w.WEDDING.events.some(e=>e.id==='groom-keertan'));
   assert.match(d.querySelector('#event-groom-baraat .timeline-time').textContent,/सायं 6:00 बजे/);assert.match(d.querySelector('#event-groom-welcome .timeline-time').textContent,/प्रातः 8:00 बजे/);
   assert.equal(d.querySelectorAll('#event-wedding').length,1);assert.equal(d.querySelectorAll('.timeline-event').length,10);
-  w.WeddingApp.setSide('bride');assert(!d.querySelector('#event-groom-welcome'));assert.equal(d.querySelectorAll('#event-wedding').length,1);assert.equal(env.errors.length,0);
+  w.WeddingApp.setSide('bride');assert(d.querySelector('#event-groom-welcome'));assert.equal(d.querySelectorAll('#event-wedding').length,1);assert.equal(env.errors.length,0);
  });
  test('shared wedding separates the confirmed arrival from the auspicious ritual time and displays the printed address',t=>{
   const env=setup();t.after(env.close);const{d,w}=env,event=w.WEDDING.events.find(e=>e.id==='wedding');
@@ -366,9 +371,7 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
       if(['haldi','keertan','satsang','wedding'].includes(event.type))assert(!row.querySelector('.timeline-description'));
     }
   }
-  assert.equal((d.querySelector('#event-bride-vidaai').textContent.match(/तारों की छाँव में/g)||[]).length,1);
-  assert(d.querySelector('#event-bride-mehendi .timeline-description'));
-  const e=w.WEDDING.events.find(e=>e.id==='bride-mehendi');e.timelineDescription=e.title+'।';w.WeddingApp.setSide('bride');assert(!d.querySelector('#event-bride-mehendi .timeline-description'));
+  const event=w.WEDDING.events.find(e=>e.id==='groom-cocktail');event.timelineDescription=event.title+'।';w.WeddingApp.setSide('groom');assert(!d.querySelector('#event-groom-cocktail .timeline-description'));
  });
  test('scratch completion updates instructions, hides redundant control and moves keyboard focus to calendar',t=>{
   const env=setup();t.after(env.close);const{d,w}=env,button=d.querySelector('#reveal-date');
@@ -376,15 +379,12 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
   button.focus();button.click();assert(button.hidden);assert(button.disabled);assert(d.querySelector('#scratch-hint').hidden);assert(!d.querySelector('#date-details').hidden);assert.equal(d.querySelector('.date-remember').textContent,'तिथि याद रखिए');assert.equal(d.activeElement,d.querySelector('#date-details [data-calendar]'));
   assert.match(d.querySelector('#scratch-status').textContent,/3 में से 3/);assert(d.querySelector('#scratch-status').classList.contains('sr-only'));assert.equal(w.WeddingApp.getState().scratched.filter(Boolean).length,3);
  });
- test('Sathi share link and full home addresses are retained in venue summaries and calendar exports',t=>{
-  const env=setup({url:'http://localhost:5173/?side=bride'});t.after(env.close);const{d,w}=env;
-  const brideCard=d.querySelector('.additional-venue[data-owner="bride"]'),mehendi=w.WEDDING.events.find(e=>e.id==='bride-mehendi');
-  assert.match(brideCard.textContent,/हिमांशी का निवास/);assert.match(brideCard.textContent,/गली नंबर 11, इंद्रप्रस्थ कॉलोनी, 6 नंबर पुलिया के पास/);
-  const sathi=[...d.querySelectorAll('.additional-venue')].find(e=>e.textContent.includes('साथी वेडिंग पॉइंट'));assert.match(sathi.textContent,/हिमांशी की मेहंदी एवं कॉकटेल/);assert.equal(sathi.querySelector('a').href,mehendi.venue.mapsUrl);assert(!d.body.textContent.includes('स्काई गार्डन'));
-  assert.equal(d.querySelector('#event-bride-haldi .timeline-venue').textContent,'हिमांशी का निवास, जोगीवाला');assert(w.WeddingApp.calendarText(w.WEDDING.events.find(e=>e.id==='bride-haldi')).includes('इंद्रप्रस्थ कॉलोनी'));assert(w.WeddingApp.calendarText(mehendi).includes('साथी वेडिंग पॉइंट'));
-  for(const side of ['groom','bride']){w.WeddingApp.setSide(side);assert(!/[०-९]/.test(d.body.textContent));}
-  assert.match(d.querySelector('#event-bride-keertan .timeline-time').textContent,/दोपहर 2:00 बजे/);
+ test('groom home addresses and the shared wedding address survive calendar export',t=>{
+  const env=setup();t.after(env.close);const{w}=env;
+  for(const event of w.WEDDING.events.filter(e=>e.time)){const calendar=w.WeddingApp.calendarText(event);assert(calendar.includes(event.side==='shared'?'बालावाला':'हर्रावाला'));}
+  assert(!JSON.stringify(w.WEDDING.events).includes('F47hnI9tc7TaGotYH'));assert.equal(env.errors.length,0);
  });
+
  test('main section order is practical and repeated family and crest sections are removed',t=>{
   const env=setup();t.after(env.close);const{d,w}=env;
   assert.deepEqual([...d.querySelectorAll('main > section')].map(e=>e.id||e.classList[0]),['the-date','formal-section','celebrations','our-story','countdown-section','location','contacts','closing-section']);
@@ -406,8 +406,8 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
  });
  test('confirmed family numbers have distinct accessible call and WhatsApp actions without individual identities or submissions',t=>{
   const env=setup();t.after(env.close);const{d,w}=env;
-  assert(!d.querySelector('#contacts').hidden);assert([...d.querySelectorAll('[data-contact-nav]')].every(e=>!e.hidden));assert.equal(d.querySelectorAll('.contact-card').length,2);
-  const expected={groom:['+919634387491','+919760182277'],bride:['+917351415376','+917895663687']};
+  assert(!d.querySelector('#contacts').hidden);assert([...d.querySelectorAll('[data-contact-nav]')].every(e=>!e.hidden));assert.equal(d.querySelectorAll('.contact-card').length,1);
+  const expected={groom:['+919634387491','+919760182277']};assert(!d.querySelector('.contact-card[data-family=bride]'));assert(!/7351415376|7895663687/.test(d.body.innerHTML));
   for(const[side,numbers]of Object.entries(expected)){
     const card=d.querySelector(`.contact-card[data-family="${side}"]`);assert.equal(card.querySelector('h3').textContent,w.WEDDING.families[side].name+' का परिवार');assert.equal(card.querySelectorAll('.contact-entry').length,2);assert.deepEqual([...w.WEDDING.families[side].contacts],numbers);
     for(const[number,index]of numbers.map((value,index)=>[value,index])){const entry=card.querySelectorAll('.contact-entry')[index],links=entry.querySelectorAll('a'),local=number.slice(3);assert.equal(links[0].href,'tel:'+number);assert.equal(links[1].href,'https://wa.me/'+number.slice(1));assert.equal(links[0].textContent.trim(),'कॉल करें');assert.equal(links[1].textContent.trim(),'व्हाट्सऐप');assert.equal(entry.querySelector('bdi').textContent,local.slice(0,5)+' '+local.slice(5));for(const link of links){assert(link.getAttribute('aria-label').includes(w.WEDDING.families[side].name));assert(link.querySelector('svg.ui-icon'));}assert(!new URL(links[1].href).searchParams.has('text'));}
@@ -416,24 +416,20 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
   w.WEDDING.families.groom.contacts=[];w.WEDDING.families.bride.contacts=['invalid',''];w.WeddingApp.renderContacts();assert(d.querySelector('#contacts').hidden);assert.equal(d.querySelectorAll('.contact-card').length,0);
  });
 
- test('each family is grouped by real dates, with separate undated farewell and a paired devotional morning',t=>{
+ test('Shubham programme is grouped into four real days with no bride-only devotional pair or farewell',t=>{
   const env=setup();t.after(env.close);const{d,w}=env;
-  const expectations={groom:['2027-02-08','2027-02-09','2027-02-10','2027-02-11'],bride:['2027-02-08','2027-02-09','2027-02-10','after-wedding']};
-  for(const side of ['groom','bride']){
-    w.WeddingApp.setSide(side);assert.deepEqual([...d.querySelectorAll('.celebration-day')].map(day=>day.dataset.date),expectations[side]);
-    for(const day of d.querySelectorAll('.celebration-day')){assert.equal(day.querySelectorAll('.day-heading').length,1);assert(day.querySelector('.day-events[role=list]'));assert(day.querySelector('.day-heading h3').textContent.includes(day.dataset.date==='after-wedding'?'विवाह के बाद':'फ़रवरी'));}
-    assert.deepEqual([...d.querySelectorAll('.timeline-event')].map(e=>e.id),'groom'===side?['groom-guest-welcome','groom-sangeet','groom-guest-arrival','groom-cocktail','groom-feast','groom-haldi','groom-snan','groom-baraat','wedding','groom-welcome'].map(id=>'event-'+id):['bride-satsang','bride-keertan','bride-mehendi','bride-haldi','wedding','bride-vidaai'].map(id=>'event-'+id));
-    for(const date of d.querySelectorAll('.timeline-event:not(#event-wedding) .timeline-date'))if(date.querySelector('time'))assert(date.classList.contains('sr-only'));
-  }
-  const pair=d.querySelector('.devotional-pair');assert.deepEqual([...pair.querySelectorAll('.timeline-event')].map(row=>row.id),['event-bride-satsang','event-bride-keertan']);assert.match(pair.textContent,/प्रातः 11:00 बजे/);assert.match(pair.textContent,/दोपहर 2:00 बजे/);
-  const vidai=w.WEDDING.events.find(e=>e.id==='bride-vidaai');assert.equal(vidai.date,null);assert.equal(vidai.time,null);assert.equal(vidai.venue,w.WEDDING.homeVenue);
+  assert.deepEqual([...d.querySelectorAll('.celebration-day')].map(day=>day.dataset.date),['2027-02-08','2027-02-09','2027-02-10','2027-02-11']);
+  assert.deepEqual([...d.querySelectorAll('.timeline-event')].map(e=>e.id),[...w.WeddingApp.scheduleEvents('groom')].map(e=>'event-'+e.id));
+  for(const day of d.querySelectorAll('.celebration-day')){assert.equal(day.querySelectorAll('.day-heading').length,1);assert(day.querySelector('.day-events[role=list]'));assert(day.querySelector('.day-heading h3').textContent.includes('फ़रवरी'));}
+  assert(!d.querySelector('.devotional-pair,[data-date="after-wedding"]'));assert.equal(env.errors.length,0);
  });
+
  test('rituals use different composition families and both schedules share the same wedding centrepiece',t=>{
   const env=setup();t.after(env.close);const{d,w}=env;
   const treatments={'groom-cocktail':'evening','groom-sangeet':'music','groom-feast':'evening','groom-snan':'dawn','groom-haldi':'sunny','groom-baraat':'procession',wedding:'wedding','groom-welcome':'dawn'};
   for(const[id,treatment]of Object.entries(treatments))assert.equal(d.querySelector('#event-'+id).dataset.treatment,treatment);
-  const wedding=d.querySelector('#event-wedding').outerHTML;w.WeddingApp.setSide('bride');assert.equal(d.querySelector('#event-wedding').outerHTML,wedding);assert.equal(d.querySelector('#event-bride-vidaai').dataset.treatment,'moonlight');assert.equal(d.querySelectorAll('#event-wedding').length,1);
-  assert(d.querySelector('#event-wedding .timeline-date time[datetime="2027-02-10"]'));assert.match(d.querySelector('#event-wedding').textContent,/हिमांशी संग शुभम/);
+  const wedding=d.querySelector('#event-wedding').outerHTML;w.WeddingApp.setSide('bride');assert.equal(d.querySelector('#event-wedding').outerHTML,wedding);assert(!d.querySelector('#event-bride-vidaai'));assert.equal(d.querySelectorAll('#event-wedding').length,1);
+  assert(d.querySelector('#event-wedding .timeline-date time[datetime="2027-02-10"]'));assert.match(d.querySelector('#event-wedding').textContent,/शुभम संग हिमांशी/);
  });
  test('baraat enters horizontally, wedding reveals gradually, and changing families does not replay opening',t=>{
   const env=setup({observeTimeline:true});t.after(env.close);const{d,w}=env;w.WeddingApp.finishIntro({instant:true});
@@ -474,14 +470,16 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
     const p=path.join(root,'assets/fonts',file),buf=fs.readFileSync(p);assert.equal(buf.readUInt32BE(0),0x00010000);const t=tables(buf);assert(t.GSUB);for(const ch of samples)assert(hasCodepoint(buf,t,ch.codePointAt(0)),family+' missing '+ch);assert(GlobalFonts.registerFromPath(p,'Check '+family));
   }
   const ctx=createCanvas(20,20).getContext('2d');for(const width of [360,390,430]){
-    for(const[text,size,family]of [['हमारे समारोह',34,'Amita'],['हमारी कुछ यादें',34,'Amita'],['हिमांशी संग शुभम',30,'Amita'],['मेहंदी एवं कॉकटेल',28,'Tiro'],['प्रातः 11:00 बजे',21,'Noto']]){ctx.font=`${size}px "Check ${family}"`;const m=ctx.measureText(text);assert(m.width<width-68,text+' at '+width);assert(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent<size*1.85,text+' mark clearance');}
+    for(const[text,size,family]of [['हमारे समारोह',34,'Amita'],['हमारी कुछ यादें',34,'Amita'],['शुभम संग हिमांशी',30,'Amita'],['मेहंदी एवं कॉकटेल',28,'Tiro'],['प्रातः 11:00 बजे',21,'Noto']]){ctx.font=`${size}px "Check ${family}"`;const m=ctx.measureText(text);assert(m.width<width-68,text+' at '+width);assert(m.actualBoundingBoxAscent+m.actualBoundingBoxDescent<size*1.85,text+' mark clearance');}
   }
  });
 
- test('every event keeps its family identity without restoring the redundant global status sentence',t=>{
-  const env=setup();t.after(env.close);const{d,w}=env;
-  for(const side of ['groom','bride']){w.WeddingApp.setSide(side);for(const event of d.querySelectorAll('.timeline-event')){const badge=event.querySelector('.family-badge');assert(badge);assert.equal(badge.textContent,event.dataset.family==='shared'?'दोनों परिवारों का साझा समारोह':w.WEDDING.families[side].label);assert.equal(event.querySelectorAll('.family-badge').length,1);}assert(!d.querySelector('#side-status'));assert(!d.body.textContent.includes('शुभ विवाह दोनों परिवारों का है।'));}
+ test('individual event cards contain no family badges or redundant side-status text',t=>{
+  const env=setup();t.after(env.close);const{d}=env;
+  assert.equal(d.querySelectorAll('.timeline-event').length,10);assert(!d.querySelector('.family-badge,.side-selector,[data-side],#side-status'));
+  assert(!/शुभम के समारोह|हिमांशी के समारोह|दोनों परिवारों का साझा समारोह/.test(d.querySelector('#celebrations').textContent));assert.equal(env.errors.length,0);
  });
+
  test('gallery includes the three requested memories, removes the school photo and preserves viewer order',t=>{
   const env=setup();t.after(env.close);const{d,w}=env,photos=w.WEDDING.photos;
   assert.deepEqual([...photos].slice(0,3).map(p=>p.file),['WhatsApp Image 2026-11-05 at 20.40.14 (10).jpeg','WhatsApp Image 2026-11-05 at 20.40.13 (6).jpeg','WhatsApp Image 2026-11-05 at 20.40.13 (5).jpeg']);assert.equal(new Set([...photos].map(p=>p.file)).size,12);assert.equal(d.querySelectorAll('.photo-memory').length,12);assert(photos.some(p=>p.file==='photo_1_1777723778494.jpg'));assert(!photos.some(p=>p.file==='WhatsApp Image 2026-11-05 at 20.40.13 (1).jpeg'));assert(!d.querySelector('#our-story > .overline'));
