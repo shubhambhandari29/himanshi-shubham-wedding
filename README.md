@@ -1,3 +1,5 @@
+> Independent deployment: Shubham’s card targets [shubham-wedding](https://shubhambhandari29.github.io/shubham-wedding/) from branch `card/shubham`. The existing common invitation keeps its original repository and URL. [Deployment map and update commands](docs/DEPLOYMENTS.md). Older notes below record local review stages.
+
 > The original boat-and-flowers opening has been restored on `card/shubham`. Paper-card and wooden-door experiments are inactive. Programme and family changes are retained. Local preview only.
 
 > Printed-card details added on `card/shubham`: blessing, grandparents, Chamoli roots, भंडारी–बिष्ट family signatories, third family contact and watercolor ornaments. No PDF download. [Details and artwork](docs/PRINTED_CARD_DETAILS.md). Local review only.
