@@ -1,2 +1,2 @@
-/* Deployment variant: groom. */
-window.WEDDING_VARIANT = 'groom';
+/* Deployment variant: common. */
+window.WEDDING_VARIANT = 'common';
