@@ -63,45 +63,65 @@
     clearTimeout(toastTimer); toastTimer = setTimeout(() => $('.toast').classList.remove('show'), 4500);
   }
 
-  // The welcoming doors has no dependency on image decoding or CSS events.
-  const opening = $('.door-opening');
-  const tapButton = $('#open-doors');
+  // Opening state lives in memory; ordinary page navigation and side switches never replay it.
+  const opening = $('.water-opening');
+  const tapButton = $('#water-tap');
   const skipButton = $('#skip-intro');
-  const introDuration = Number(config.motion.introDuration) || 1300;
-  let introState = 'idle', introTimer, introFocusRequested=false;
-  opening.style.setProperty('--door-open-duration', `${introDuration}ms`);
-  $('.intro-welcome').setAttribute('aria-hidden','true');
-  $('.scroll-cue').setAttribute('tabindex','-1');
+  const boatImage=$('.boat-bob>img'), boatRoute=$('.boat-route');
+  let introState = 'idle', introTimer, introLoadTimer, introAttempt=0, introFocusRequested=false;
+  opening.style.setProperty('--intro-duration', `${config.motion.introDuration}ms`);
+  opening.style.setProperty('--leaf-period', `${config.motion.leafDuration}ms`);
+  opening.style.setProperty('--bob-period', `${config.motion.boatBobDuration}ms`);
+  opening.style.setProperty('--petal-period', `${config.motion.petalDuration}ms`);
+  opening.style.setProperty('--ripple-period', `${config.motion.rippleDuration}ms`);
+  if (!config.motion.ambient) opening.classList.add('still-water');
   function finishIntro({instant = false} = {}) {
     if (introState === 'revealed') return;
-    clearTimeout(introTimer);
+    clearTimeout(introTimer);clearTimeout(introLoadTimer);introAttempt++;
     introState = 'revealed';
     if (instant || motion.matches) opening.classList.add('instant');
     opening.dataset.stage = 'revealed';
     $('.intro-initial').setAttribute('aria-hidden','true');
     $('.intro-welcome').setAttribute('aria-hidden','false');
     $('.scroll-cue').removeAttribute('tabindex');
-    tapButton.setAttribute('aria-expanded','true');
     const focusWasOpening = introFocusRequested || document.activeElement === tapButton || document.activeElement === skipButton;
     introFocusRequested=false;
-    tapButton.hidden = true; skipButton.hidden = true;
+    tapButton.hidden = true; skipButton.hidden = true;tapButton.removeAttribute('aria-busy');
     $('.intro-status').textContent = `${coupleLabel} के शुभ विवाह में आपका स्वागत है। निमंत्रण देखने के लिए नीचे जाएँ।`;
     if (focusWasOpening) $('.scroll-cue').focus({preventScroll:true});
   }
-  function startIntro() {
-    if(introState!=='idle')return;
-    introFocusRequested=document.activeElement===tapButton;
+  function beginSailing(event,attempt){
+    if(attempt!==introAttempt || introState==='revealed')return;
+    clearTimeout(introLoadTimer);tapButton.removeAttribute('aria-busy');
     if(motion.matches){finishIntro({instant:true});return;}
-    introState='opening'; opening.dataset.stage='opening';
-    $('.intro-status').textContent='स्वागत के द्वार खुल रहे हैं।';
-    tapButton.disabled=true;tapButton.setAttribute('aria-expanded','true');
-    $('.intro-initial').setAttribute('aria-hidden','true');
-    // Timed fallback completes even if Safari suppresses transition events.
-    introTimer=setTimeout(()=>finishIntro(),introDuration+180);
+    const rect = opening.getBoundingClientRect();
+    const ripple = document.createElement('span'); ripple.className = 'water-ripple'; ripple.setAttribute('aria-hidden','true');
+    const pointer = event?.detail !== 0 && Number.isFinite(event?.clientX);
+    ripple.style.left = `${pointer ? event.clientX - rect.left : rect.width / 2}px`;
+    ripple.style.top = `${pointer ? event.clientY - rect.top : rect.height * .6}px`;
+    opening.append(ripple); setTimeout(() => ripple.remove(),config.motion.rippleDuration + 100);
+    // Flush the resting transform before applying the destination (including Safari replays).
+    void boatRoute.getBoundingClientRect();
+    introState = 'sailing'; opening.dataset.stage = 'sailing';
+    $('.intro-initial').setAttribute('aria-hidden','true'); $('.intro-welcome').setAttribute('aria-hidden','false');
+    tapButton.disabled = true;
+    introTimer = setTimeout(() => finishIntro(), config.motion.introDuration);
   }
-  opening.addEventListener('transitionend',event=>{
-    if(introState==='opening'&&event.propertyName==='transform'&&event.target.classList.contains('door-leaf'))finishIntro();
-  });
+  function startIntro(event) {
+    if(introState!=='idle')return;
+    if(motion.matches){finishIntro({instant:true});return;}
+    const attempt=++introAttempt;
+    introFocusRequested=document.activeElement===tapButton;
+    tapButton.disabled=true;
+    if(typeof boatImage.decode==='function'&&(!boatImage.complete||!boatImage.naturalWidth)){
+      introState='loading';opening.dataset.stage='loading';tapButton.setAttribute('aria-busy','true');
+      $('.intro-status').textContent='नाव का चित्र तैयार हो रहा है। चाहें तो सीधे निमंत्रण देखें।';
+      introLoadTimer=setTimeout(()=>{if(attempt===introAttempt)finishIntro({instant:true});},10000);
+      Promise.resolve().then(()=>boatImage.decode()).then(()=>beginSailing(event,attempt),()=>{if(attempt===introAttempt)finishIntro({instant:true});});
+      return;
+    }
+    beginSailing(event,attempt);
+  }
   tapButton.addEventListener('click',startIntro);
   skipButton.addEventListener('click',() => finishIntro({instant:true}));
   if (motion.matches) finishIntro({instant:true});
@@ -227,8 +247,6 @@
   $('#date-month').textContent = new Intl.DateTimeFormat(locale,{month:'long',timeZone:'Asia/Kolkata'}).format(dateOnly(wedding.date));
   $('#date-year').textContent = formatDateNumber(Number(wedding.date.slice(0,4)));
   $('.wedding-weekday').textContent = weekday;
-  $('.welcome-date').textContent=dateLabel(wedding);
-  $('.welcome-city').textContent=[wedding.venue.name,wedding.venue.city].filter(Boolean).join(', ');
   $('.date-time').textContent = [timeLabel(wedding),wedding.ceremonyLabel].filter(Boolean).join(' · '); $('.date-venue').textContent = venueLabel(wedding);
   $('.formal-date').textContent = dateLabel(wedding).toUpperCase(); $('.formal-venue').textContent = venueLabel(wedding);
   ['bride','groom'].forEach(side => {

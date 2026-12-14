@@ -1,6 +1,4 @@
-> Opening revision on `card/shubham`: decorated wooden doors open beneath a fixed marigold toran when guests tap पधारिए. [Artwork, behavior and checks](docs/DOOR_OPENING.md). Local review only.
-
-> Opening revision on `card/shubham`: a sealed paper wedding card unfolds to reveal the names and date. Boat and floating-water layers are removed from the homepage. [Behavior and verification](docs/CARD_OPENING.md). Local preview only.
+> The original boat-and-flowers opening has been restored on `card/shubham`. Paper-card and wooden-door experiments are inactive. Programme and family changes are retained. Local preview only.
 
 > Printed-card details added on `card/shubham`: blessing, grandparents, Chamoli roots, भंडारी–बिष्ट family signatories, third family contact and watercolor ornaments. No PDF download. [Details and artwork](docs/PRINTED_CARD_DETAILS.md). Local review only.
 
@@ -26,9 +24,9 @@
 
 ---
 
-# Shubham & Himanshi — a personal wedding invitation
+# Himanshi & Shubham — an invitation on the water
 
-A static, mobile-first wedding invitation, with an illustrated wooden-door opening, a real scratch-to-reveal date, a framed invitation, family-specific celebrations, a swipeable album, an IST countdown, venue cards and optional verified-family contact links. No backend, guest database, tracking, or stored RSVP data.
+A static, mobile-first wedding invitation, with an animated flower boat, independent watercolour lotus layers, a real scratch-to-reveal date, a framed invitation, family-specific celebrations, a swipeable album, an IST countdown, venue cards and optional verified-family contact links. No backend, guest database, tracking, or stored RSVP data.
 
 ## Local preview
 

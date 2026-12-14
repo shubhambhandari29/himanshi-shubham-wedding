@@ -1,3 +1,5 @@
+> Archived experiment. The boat-and-flowers opening was restored on `card/shubham` at the user’s request. This version is not active.
+
 > Superseded on `card/shubham` by the [wooden-door opening](DOOR_OPENING.md). This document records the earlier paper-card trial.
 
 # Unfolding wedding card

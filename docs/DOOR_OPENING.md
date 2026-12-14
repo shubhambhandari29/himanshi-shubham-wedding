@@ -1,3 +1,5 @@
+> Archived experiment. The boat-and-flowers opening was restored on `card/shubham` at the user’s request. This version is not active.
+
 # Decorated opening doors
 
 Current opening on `card/shubham`, replacing the paper-card trial.
