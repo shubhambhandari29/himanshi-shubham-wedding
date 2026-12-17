@@ -1,8 +1,10 @@
 # Three-card revision from Himanshi’s printed card
 
 Source: the three photographed printed-card pages supplied on 14 December 2026.
-The user confirmed the paternal grandparents’ names and that Vidai is now from
-**Shivpriya Farms**, not her home. Maternal names were not confirmed and are omitted.
+The user confirmed the paternal grandparents’ names. On 17 December 2026, the
+Vidai location was corrected to **Himanshi’s home**, using her confirmed home map
+pin. The date and time remain 11 February at 7 AM. Maternal names were not
+confirmed and are omitted.
 
 ## Address and formal introduction
 
@@ -36,7 +38,7 @@ The removed विनीत section, “मूल निवास:” label and 
 | बारात स्वागत | 10 | 7 PM | Shivpriya Farms |
 | प्रीतिभोज | 10 | 8 PM | Shivpriya Farms |
 | Shared wedding arrival | 10 | 8 PM; ritual शुभलग्नानुसार | Shivpriya Farms |
-| डोली विदाई | 11 | 7 AM | Shivpriya Farms |
+| डोली विदाई | 11 | 7 AM | Himanshi’s home |
 
 The previously confirmed Mehendi venue is retained. The card adds its dinner
 address: साथी वेडिंग पॉइंट, रिंग रोड, जोगीवाला, देहरादून. Its supplied exact map
