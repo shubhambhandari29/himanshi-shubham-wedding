@@ -433,8 +433,8 @@ window.WEDDING = {
       "title": "डोली विदाई",
       "date": "2027-02-11",
       "time": "07:00",
-      "venueKey": "weddingVenue",
-      "description": "शिवप्रिया फार्म्स से डोली विदाई।",
+      "venueKey": "homeVenue",
+      "description": "हिमांशी के निवास से डोली विदाई।",
       "timelineDescription": null,
       "dressCode": null
     }

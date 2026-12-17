@@ -128,13 +128,13 @@ const tick=()=>new Promise(resolve=>setTimeout(resolve,0));
     assert.equal(env.errors.length,0);
   }
  });
- test('Himanshi’s printed programme has exact times, a shared wedding and morning Vidai from Shivpriya Farms',t=>{
+ test('Himanshi’s printed programme has exact times, a shared wedding and morning Vidai from Himanshi’s home',t=>{
   const env=setup({variant:'bride'});t.after(env.close);const{d,w}=env;
   const expected=[['bride-satsang','2027-02-08','11:00','20270208T053000Z'],['bride-keertan','2027-02-08','14:00','20270208T083000Z'],['bride-guest-welcome','2027-02-09',null,null],['bride-mehendi','2027-02-09','19:00','20270209T133000Z'],['bride-feast','2027-02-09','20:00','20270209T143000Z'],['bride-haldi','2027-02-10','09:00','20270210T033000Z'],['bride-snan','2027-02-10','10:00','20270210T043000Z'],['bride-baraat-welcome','2027-02-10','19:00','20270210T133000Z'],['bride-wedding-feast','2027-02-10','20:00','20270210T143000Z'],['wedding','2027-02-10','20:00','20270210T143000Z'],['bride-vidaai','2027-02-11','07:00','20270211T013000Z']];
   assert.deepEqual([...w.WeddingApp.scheduleEvents('bride')].map(e=>e.id),expected.map(e=>e[0]));
   for(const[id,date,time,utc]of expected){const event=w.WEDDING.events.find(e=>e.id===id),row=d.querySelector('#event-'+id);assert.equal(event.date,date);assert.equal(event.time,time);assert(row.querySelector('img'));if(utc){assert(w.WeddingApp.calendarText(event).includes('DTSTART:'+utc),id);assert(row.querySelector('[data-calendar]'));}else assert(!row.querySelector('[data-calendar]'));}
   assert.equal(d.querySelector('#event-bride-keertan h3').textContent,'महिला संगीत (कीर्तन)');assert.equal(d.querySelector('#event-bride-vidaai h3').textContent,'डोली विदाई');assert.match(d.querySelector('#event-bride-vidaai .timeline-time').textContent,/प्रातः 7:00 बजे/);
-  const vidai=w.WEDDING.events.find(e=>e.id==='bride-vidaai');assert.equal(vidai.venue,w.WEDDING.weddingVenue);assert.match(w.WeddingApp.calendarText(vidai),/शिवप्रिया फार्म्स/);assert(!d.querySelector('#celebrations').textContent.includes('तारों की छाँव में'));assert.equal(env.errors.length,0);
+  const vidai=w.WEDDING.events.find(e=>e.id==='bride-vidaai');assert.equal(vidai.venue,w.WEDDING.homeVenue);assert.match(w.WeddingApp.calendarText(vidai),/हिमांशी का निवास/);assert.equal(d.querySelector('#event-bride-vidaai a').href,w.WEDDING.homeVenue.mapsUrl);assert(!d.querySelector('#celebrations').textContent.includes('तारों की छाँव में'));assert.equal(env.errors.length,0);
  });
  test('printed bride venues are deduplicated and their map links and contact numbers stay family-specific',t=>{
   for(const variant of ['bride','common']){
