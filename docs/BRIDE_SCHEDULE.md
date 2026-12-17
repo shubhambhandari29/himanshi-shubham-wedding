@@ -1,4 +1,4 @@
-> Superseded by the [printed-card revision](BRIDE_CARD_UPDATE.md), including House 23, new contacts, morning timings and Vidai from Shivpriya Farms. Earlier notes below are historical.
+> Superseded by the [printed-card revision](BRIDE_CARD_UPDATE.md), including House 23, new contacts, morning timings and Vidai from Himanshi’s home. Earlier notes below are historical.
 
 # हिमांशी के समारोह और संगीत — १३ नवंबर २०२६
 
